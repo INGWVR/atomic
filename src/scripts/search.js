@@ -2,7 +2,7 @@
  * Обработчик поиска игр
  */
 
-const CATALOG_API_URL = "http://localhost:8000/api/v1";
+const CATALOG_API_URL = "/api/v1";
 
 document.addEventListener("DOMContentLoaded", function () {
   console.log("[Search] Инициализация");

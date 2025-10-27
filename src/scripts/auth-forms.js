@@ -3,7 +3,8 @@
  * Обработка форм входа и регистрации
  */
 
-const AUTH_API_URL = "http://localhost:8003";
+// Используем относительные пути для Flask приложения
+const AUTH_API_URL = "";
 
 // DOM элементы
 let loginForm;

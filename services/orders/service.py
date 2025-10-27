@@ -3,10 +3,15 @@
 Содержит бизнес-логику создания заказов и интеграцию с микросервисом корзины.
 """
 
-import httpx
 from decimal import Decimal
 from typing import List, Dict, Any, Optional
 from sqlalchemy.orm import Session
+
+# Импорт общих сервисов для прямых вызовов функций
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+from shared_services import CartService, CartCalculateRequestSchema, CartItemRequestSchema
 
 from database.models import Order, OrderItem
 from .schemas import (
@@ -19,79 +24,12 @@ from .schemas import (
 )
 
 
-class CartIntegrationService:
-    """Сервис для интеграции с микросервисом корзины."""
-    
-    def __init__(self, cart_service_url: str = "http://localhost:8001"):
-        self.cart_service_url = cart_service_url
-        self.timeout = 30.0
-    
-    async def validate_cart(self, items: List[RawCartItemSchema]) -> ValidatedCartSchema:
-        """
-        Валидирует корзину через микросервис корзины.
-        
-        Args:
-            items: Список "сырых" элементов корзины
-            
-        Returns:
-            ValidatedCartSchema: Валидированная корзина с ценами и итогами
-            
-        Raises:
-            httpx.HTTPStatusError: Если сервис корзины вернул ошибку
-            httpx.RequestError: Если не удалось подключиться к сервису корзины
-        """
-        url = f"{self.cart_service_url}/api/v1/cart/calculate"
-        
-        # Подготавливаем запрос для сервиса корзины
-        cart_request = {
-            "items": [
-                {"game_id": item.game_id, "quantity": item.quantity}
-                for item in items
-            ]
-        }
-        
-        async with httpx.AsyncClient(timeout=self.timeout) as client:
-            try:
-                response = await client.post(url, json=cart_request)
-                response.raise_for_status()
-                
-                cart_data = response.json()
-                
-                # Преобразуем ответ в схему валидированной корзины
-                validated_items = [
-                    CartValidationResultSchema(
-                        game_id=item["game_id"],
-                        title=item["title"],
-                        price=Decimal(str(item["price"])),
-                        quantity=item["quantity"],
-                        subtotal=Decimal(str(item["subtotal"]))
-                    )
-                    for item in cart_data["items"]
-                ]
-                
-                return ValidatedCartSchema(
-                    items=validated_items,
-                    total_price=Decimal(str(cart_data["total_price"])),
-                    total_items=cart_data["total_items"]
-                )
-                
-            except httpx.HTTPStatusError as e:
-                if e.response.status_code == 400:
-                    # Корзина пуста или содержит некорректные данные
-                    error_details = e.response.json() if e.response.content else {}
-                    raise ValueError(f"Некорректная корзина: {error_details.get('message', 'Неизвестная ошибка')}")
-                else:
-                    raise ValueError(f"Ошибка сервиса корзины: {e.response.status_code}")
-            
-            except httpx.RequestError as e:
-                raise ConnectionError(f"Не удалось подключиться к сервису корзины: {e}")
-
-
 class OrderService:
     """Сервис для работы с заказами игр."""
     
-    def __init__(self, cart_integration_service: CartIntegrationService):
-        self.cart_integration_service = cart_integration_service
+    def __init__(self):
+        """Инициализация сервиса."""
+        self.cart_service = CartService()
     
     async def create_order(
         self, 
@@ -118,8 +56,37 @@ class OrderService:
             ValueError: Если корзина пуста или содержит некорректные данные
             ConnectionError: Если не удалось подключиться к сервису корзины
         """
-        # Валидируем корзину через сервис корзины
-        validated_cart = await self.cart_integration_service.validate_cart(request.items)
+        # Валидируем корзину через сервис корзины через прямой вызов функции
+        try:
+            # Преобразуем RawCartItemSchema в CartCalculateRequestSchema
+            cart_items = [
+                CartItemRequestSchema(game_id=item.game_id, quantity=item.quantity)
+                for item in request.items
+            ]
+            
+            cart_request = CartCalculateRequestSchema(items=cart_items)
+            validated_cart_response = await self.cart_service.calculate_cart(cart_request)
+            
+            # Преобразуем ответ в ValidatedCartSchema
+            validated_items = [
+                CartValidationResultSchema(
+                    game_id=item.game_id,
+                    title=item.title,
+                    price=item.price,
+                    quantity=item.quantity,
+                    subtotal=item.subtotal
+                )
+                for item in validated_cart_response.items
+            ]
+            
+            validated_cart = ValidatedCartSchema(
+                items=validated_items,
+                total_price=validated_cart_response.total_price,
+                total_items=validated_cart_response.total_items
+            )
+            
+        except Exception as e:
+            raise ValueError(f"Ошибка валидации корзины: {str(e)}")
         
         # Проверяем, что корзина не пуста после валидации
         if not validated_cart.items:

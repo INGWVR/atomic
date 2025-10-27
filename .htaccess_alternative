@@ -1,0 +1,57 @@
+# Apache .htaccess для Atomic Store Flask App на beget.com
+# Альтернативная конфигурация для статических файлов
+
+# Включаем mod_rewrite
+RewriteEngine On
+
+# Сначала проверяем существование файлов
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^(.*)$ - [L]
+
+# Затем проверяем существование директорий
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^(.*)$ - [L]
+
+# Только для несуществующих файлов/папок перенаправляем на WSGI
+RewriteRule ^(.*)$ simple_wsgi.py/$1 [QSA,L]
+
+# Правильные MIME типы
+<IfModule mod_mime.c>
+    AddType text/css .css
+    AddType application/javascript .js
+    AddType image/svg+xml .svg
+    AddType image/png .png
+    AddType image/jpeg .jpg .jpeg
+    AddType image/gif .gif
+    AddType image/webp .webp
+    AddType application/json .json
+    AddType text/html .html .htm
+</IfModule>
+
+# Кэширование
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+</IfModule>
+
+# Сжатие
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE application/json
+</IfModule>
+
+# Passenger настройки
+<IfModule mod_passenger.c>
+    PassengerAppRoot /home/i/ingwvrvs/ingwvrvs.beget.tech
+    PassengerAppType wsgi
+    PassengerStartupFile simple_wsgi.py
+    PassengerPython /usr/bin/python3
+    PassengerFriendlyErrorPages on
+</IfModule>

@@ -34,8 +34,7 @@ app.add_middleware(
 )
 
 # Инициализация сервисов
-catalog_service = CatalogService(catalog_base_url="http://localhost:8000")
-cart_service = CartService(catalog_service=catalog_service)
+cart_service = CartService()
 
 
 @app.post(

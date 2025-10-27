@@ -4,9 +4,10 @@
  */
 
 // Конфигурация API
-const API_BASE_URL = "http://localhost:8000/api/v1";
-const PROMPTS_API_URL = "http://localhost:8006/api/v1";
-const RECOMMENDER_API_URL = "http://localhost:8004/api/v1";
+// Используем относительные пути для Flask приложения
+const API_BASE_URL = "/api/v1";
+const PROMPTS_API_URL = "/api/v1";
+const RECOMMENDER_API_URL = "/api/v1";
 
 // Глобальные данные
 let allGenres = [];

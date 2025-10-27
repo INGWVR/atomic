@@ -1,0 +1,58 @@
+# =====================================================
+# Atomic Store Flask App - Requirements
+# =====================================================
+# Dependencies for WSGI deployment
+# =====================================================
+
+# ============ Flask Stack ============
+Flask==3.0.0
+Flask-CORS==4.0.0
+
+# WSGI server for production
+gunicorn==21.2.0
+
+# ============ Database ============
+# SQLAlchemy ORM
+sqlalchemy==2.0.23
+
+# MySQL driver and dependencies
+pymysql==1.1.0
+cryptography==43.0.1
+
+# Database migrations
+alembic==1.13.1
+
+# ============ Authentication & Security ============
+# JWT tokens
+PyJWT==2.10.1
+
+# Password hashing
+passlib[bcrypt]==1.7.4
+
+# python-jose (JWT alternative)
+python-jose[cryptography]==3.3.0
+
+# ============ Validation & Utilities ============
+email-validator==2.1.0
+python-dotenv==1.0.0
+
+# ============ AI Services ============
+# OpenAI SDK for OpenRouter
+openai==1.3.0
+
+# ============ Development & Testing ============
+pytest==7.4.3
+pytest-asyncio==0.21.1
+
+# =====================================================
+# Notes:
+# =====================================================
+# 1. Flask app replaces FastAPI microservices
+# 2. All business logic in shared_services module
+# 3. WSGI-compatible for standard hosting
+# 4. Install with: pip install -r requirements.txt
+# 
+# Deployment:
+# - Development: python app.py
+# - Production: gunicorn app:app
+# =====================================================

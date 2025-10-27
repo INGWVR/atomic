@@ -4,8 +4,9 @@
  */
 
 // Константы API
-const CART_API_URL = "http://localhost:8001/api/v1/cart/calculate";
-const ORDERS_API_URL = "http://localhost:8002/api/v1/orders";
+// Используем относительные пути для Flask приложения
+const CART_API_URL = "/api/v1/cart/calculate";
+const ORDERS_API_URL = "/api/v1/orders";
 
 // ========================================
 // Функции для работы с корзиной

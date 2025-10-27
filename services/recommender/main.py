@@ -5,7 +5,6 @@ AI Recommendations Service - Core Domain для AI-рекомендаций
 
 import os
 import json
-import httpx
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timedelta
 
@@ -14,6 +13,12 @@ import openai
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+
+# Импорт общих сервисов для прямых вызовов функций
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+from shared_services import CatalogService, PromptsService
 
 # Загрузка переменных окружения из .env файла
 load_dotenv()
@@ -84,8 +89,9 @@ DESCRIPTION_SYSTEM_PROMPT = """
 - Подчеркивай уникальность игры
 """
 
-# URL Prompts Manager Service
-PROMPTS_SERVICE_URL = "http://localhost:8006"
+# Инициализация общих сервисов для прямых вызовов функций
+catalog_service = CatalogService()
+prompts_service = PromptsService()
 
 # ============================================================================
 # Кэширование AI рекомендаций
@@ -100,7 +106,7 @@ CACHE_TTL_HOURS = int(os.getenv("AI_CACHE_TTL_HOURS", "6"))
 
 async def fetch_prompt_from_manager(prompt_id: str) -> str:
     """
-    Получение промпта из Prompts Manager Service
+    Получение промпта из Prompts Manager Service через прямой вызов функции
     
     Args:
         prompt_id: ID промпта (например, 'recommendation_prompt')
@@ -112,32 +118,16 @@ async def fetch_prompt_from_manager(prompt_id: str) -> str:
         HTTPException: Если не удается получить промпт
     """
     try:
-        async with httpx.AsyncClient(timeout=10.0) as http_client:
-            response = await http_client.get(
-                f"{PROMPTS_SERVICE_URL}/api/v1/prompts/{prompt_id}"
+        template = await prompts_service.get_prompt_template(prompt_id)
+        
+        if not template:
+            raise HTTPException(
+                status_code=503,
+                detail=f"Промпт '{prompt_id}' не найден в Prompts Manager Service"
             )
-            
-            if response.status_code == 404:
-                raise HTTPException(
-                    status_code=503,
-                    detail=f"Промпт '{prompt_id}' не найден в Prompts Manager Service"
-                )
-            elif response.status_code != 200:
-                raise HTTPException(
-                    status_code=503,
-                    detail="Prompts Manager Service недоступен"
-                )
-            
-            prompt_data = response.json()
-            return prompt_data.get("template", "")
-            
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=503,
-            detail="Не удается подключиться к Prompts Manager Service"
-        )
-    except HTTPException:
-        raise
+        
+        return template
+        
     except Exception as e:
         raise HTTPException(
             status_code=500,
@@ -146,30 +136,19 @@ async def fetch_prompt_from_manager(prompt_id: str) -> str:
 
 async def fetch_game_by_id(game_id: str) -> Dict[str, Any]:
     """
-    Anti-Corruption Layer: получение конкретной игры из catalog service
+    Anti-Corruption Layer: получение конкретной игры из catalog service через прямой вызов функции
     """
     try:
-        async with httpx.AsyncClient(timeout=30.0) as http_client:
-            response = await http_client.get(f"http://localhost:8000/api/v1/games/{game_id}")
-            
-            if response.status_code == 404:
-                raise HTTPException(
-                    status_code=404,
-                    detail=f"Игра с ID {game_id} не найдена"
-                )
-            elif response.status_code != 200:
-                raise HTTPException(
-                    status_code=503,
-                    detail="Catalog service недоступен"
-                )
-            
-            return response.json()
-            
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=503,
-            detail="Не удается подключиться к catalog service"
-        )
+        game_data = await catalog_service.get_game_by_id(game_id)
+        
+        if not game_data:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Игра с ID {game_id} не найдена"
+            )
+        
+        return game_data
+        
     except HTTPException:
         raise
     except Exception as e:
@@ -180,34 +159,19 @@ async def fetch_game_by_id(game_id: str) -> Dict[str, Any]:
 
 async def update_game_description(game_id: str, description: str) -> bool:
     """
-    Anti-Corruption Layer: обновление описания игры в catalog service
+    Anti-Corruption Layer: обновление описания игры в catalog service через прямой вызов функции
     """
     try:
-        async with httpx.AsyncClient(timeout=30.0) as http_client:
-            update_data = {"description": description}
-            response = await http_client.put(
-                f"http://localhost:8000/api/v1/games/{game_id}",
-                json=update_data
+        success = await catalog_service.update_game_description(game_id, description)
+        
+        if not success:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Игра с ID {game_id} не найдена"
             )
-            
-            if response.status_code == 404:
-                raise HTTPException(
-                    status_code=404,
-                    detail=f"Игра с ID {game_id} не найдена"
-                )
-            elif response.status_code != 200:
-                raise HTTPException(
-                    status_code=503,
-                    detail="Не удается обновить игру в catalog service"
-                )
-            
-            return True
-            
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=503,
-            detail="Не удается подключиться к catalog service"
-        )
+        
+        return True
+        
     except HTTPException:
         raise
     except Exception as e:
@@ -218,27 +182,13 @@ async def update_game_description(game_id: str, description: str) -> bool:
 
 async def fetch_games_from_catalog() -> List[Dict[str, Any]]:
     """
-    Anti-Corruption Layer: получение списка игр из catalog service
+    Anti-Corruption Layer: получение списка игр из catalog service через прямой вызов функции
     Защищает Core Domain от прямого доступа к чужой базе данных
     """
     try:
-        async with httpx.AsyncClient(timeout=30.0) as http_client:
-            response = await http_client.get("http://localhost:8000/api/v1/games")
-            
-            if response.status_code != 200:
-                raise HTTPException(
-                    status_code=503,
-                    detail="Catalog service недоступен"
-                )
-            
-            catalog_data = response.json()
-            return catalog_data.get("games", [])
-            
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=503,
-            detail="Не удается подключиться к catalog service"
-        )
+        games = await catalog_service.get_games()
+        return games
+        
     except Exception as e:
         raise HTTPException(
             status_code=500,

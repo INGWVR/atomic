@@ -3,8 +3,9 @@
  * Работа с каталогом игр, фильтрация, пагинация
  */
 
-const API_BASE_URL = "http://localhost:8000";
-const RECOMMENDER_API_URL = "http://localhost:8004";
+// Используем относительные пути для Flask приложения
+const API_BASE_URL = "";
+const RECOMMENDER_API_URL = "";
 
 // Настройки кэширования AI рекомендаций
 const AI_CACHE_KEY = "atomic_ai_featured_games";

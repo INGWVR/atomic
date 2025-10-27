@@ -37,8 +37,7 @@ app.add_middleware(
 )
 
 # Инициализация сервисов
-cart_integration_service = CartIntegrationService(cart_service_url="http://localhost:8001")
-order_service = OrderService(cart_integration_service=cart_integration_service)
+order_service = OrderService()
 
 
 @app.post(
