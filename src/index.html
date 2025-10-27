@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Каталог игр — Атомная Лавка</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Russo+One&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles/style.css" />
+  </head>
+  <body>
+    <!-- Header Placeholder -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="catalog-main">
+      <div class="container">
+        <div class="page-header">
+          <h1 class="page-title">Каталог игровых ключей</h1>
+          <p class="page-subtitle">Выбирайте лучшие игры для всех платформ</p>
+        </div>
+
+        <!-- Filters Section -->
+        <section class="filters-section">
+          <div class="filters-container">
+            <div class="filter-group">
+              <label for="genre-filter">Жанр:</label>
+              <select id="genre-filter" class="filter-select">
+                <option value="">Все жанры</option>
+                <option value="action">Action</option>
+                <option value="rpg">RPG</option>
+                <option value="shooter">Shooter</option>
+                <option value="adventure">Adventure</option>
+                <option value="strategy">Strategy</option>
+                <option value="horror">Horror</option>
+                <option value="open-world">Open World</option>
+                <option value="simulation">Simulation</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="developer-filter">Разработчик:</label>
+              <select id="developer-filter" class="filter-select">
+                <option value="">Все разработчики</option>
+                <option value="mundfish">Mundfish</option>
+                <option value="cdpr">CD Projekt RED</option>
+                <option value="fromsoftware">FromSoftware</option>
+                <option value="valve">Valve Corporation</option>
+                <option value="bethesda">Bethesda Game Studios</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="platform-filter">Платформа:</label>
+              <select id="platform-filter" class="filter-select">
+                <option value="">Все платформы</option>
+                <option value="pc">PC</option>
+                <option value="playstation">PlayStation</option>
+                <option value="xbox">Xbox</option>
+                <option value="nintendo">Nintendo Switch</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <button id="clear-filters" class="clear-filters-btn">
+                Сбросить фильтры
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Featured Games -->
+        <section class="featured-section">
+          <h2 class="section-title">
+            <img src="assets/images/fire.svg" alt="fire" class="section-icon" />
+            Рекомендуемые игры
+          </h2>
+          <div id="featured-grid" class="featured-grid">
+            <!-- Рекомендуемые игры будут загружены через JavaScript -->
+            <div class="loading-state">
+              <div class="loading-spinner"></div>
+              <p>Загрузка рекомендаций...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Catalog Grid -->
+        <section class="catalog-section">
+          <h2 class="section-title">Все игры</h2>
+          <div id="catalog-grid" class="catalog-grid">
+            <!-- Игры будут загружены через JavaScript -->
+            <div class="loading-state">
+              <div class="loading-spinner"></div>
+              <p>Загрузка каталога...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pagination -->
+        <section class="pagination-section">
+          <div id="pagination" class="pagination">
+            <!-- Пагинация будет создана через JavaScript -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-left">
+            <div class="footer-logo">
+              <img
+                src="assets/images/logo.svg"
+                alt="Атомная Лавка"
+                class="footer-logo-svg"
+              />
+              <h3>АТОМНАЯ ЛАВКА</h3>
+            </div>
+            <p class="footer-description">
+              Магазин игровых ключей для всех платформ
+            </p>
+          </div>
+          <div class="footer-right">
+            <div class="footer-column">
+              <h4>Платформы</h4>
+              <ul>
+                <li><a href="#">PC</a></li>
+                <li><a href="#">PlayStation</a></li>
+                <li><a href="#">Xbox</a></li>
+                <li><a href="#">Nintendo Switch</a></li>
+              </ul>
+            </div>
+            <div class="footer-column">
+              <h4>Информация</h4>
+              <ul>
+                <li><a href="#">О нас</a></li>
+                <li><a href="#">Контакты</a></li>
+                <li><a href="#">FAQ</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>© 2024, «Атомная Лавка». Все права защищены.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="scripts/header.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/catalog.js"></script>
+  </body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Демо модальных окон — Атомная Лавка</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Russo+One&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles/style.css" />
+    <link rel="stylesheet" href="styles/modal.css" />
+    <style>
+      .demo-container {
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 40px;
+        background: var(--atomic-dark-gray);
+        border: 2px solid var(--atomic-red);
+        border-radius: 10px;
+      }
+
+      .demo-title-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 40px;
+      }
+
+      .demo-logo {
+        width: 50px;
+        height: 50px;
+        filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.8));
+        animation: demoLogoPulse 2s ease-in-out infinite;
+      }
+
+      @keyframes demoLogoPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.8));
+        }
+        50% {
+          transform: scale(1.1);
+          filter: drop-shadow(0 0 25px rgba(255, 0, 0, 1));
+        }
+      }
+
+      .demo-title {
+        font-family: var(--font-title);
+        font-size: 36px;
+        color: var(--atomic-red);
+        text-align: center;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        text-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+      }
+
+      .demo-section {
+        margin-bottom: 30px;
+        padding: 20px;
+        background: var(--atomic-black);
+        border: 1px solid var(--atomic-gray);
+        border-radius: 8px;
+      }
+
+      .demo-section h3 {
+        color: var(--atomic-white);
+        margin-bottom: 15px;
+        font-family: var(--font-title);
+        font-size: 20px;
+        text-transform: uppercase;
+      }
+
+      .demo-section p {
+        color: var(--atomic-light-gray);
+        margin-bottom: 15px;
+        line-height: 1.6;
+      }
+
+      .demo-btn {
+        padding: 12px 24px;
+        background: var(--gradient-red);
+        border: 2px solid var(--atomic-red);
+        color: var(--atomic-white);
+        border-radius: 5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-red);
+      }
+
+      .demo-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+      }
+
+      .back-link {
+        text-align: center;
+        margin-top: 30px;
+      }
+
+      .back-link a {
+        color: var(--atomic-accent);
+        text-decoration: none;
+        font-size: 16px;
+      }
+
+      .back-link a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo-container">
+      <div class="demo-title-wrapper">
+        <img
+          src="assets/images/logo.svg"
+          alt="Атомная Лавка"
+          class="demo-logo"
+        />
+        <h1 class="demo-title">Демо модальных окон</h1>
+      </div>
+
+      <div class="demo-section">
+        <h3>1. Подтверждение удаления</h3>
+        <p>Модальное окно с подтверждением опасного действия.</p>
+        <button class="demo-btn" onclick="showConfirmDemo()">
+          Показать подтверждение
+        </button>
+      </div>
+
+      <div class="demo-section">
+        <h3>2. Успешный заказ</h3>
+        <p>Модальное окно с детальной информацией о заказе.</p>
+        <button class="demo-btn" onclick="showOrderDemo()">
+          Показать заказ
+        </button>
+      </div>
+
+      <div class="demo-section">
+        <h3>3. Информационное окно</h3>
+        <p>Простое информационное модальное окно.</p>
+        <button class="demo-btn" onclick="showInfoDemo()">
+          Показать информацию
+        </button>
+      </div>
+
+      <div class="back-link">
+        <a href="index.html">← Вернуться в каталог</a>
+      </div>
+    </div>
+
+    <script src="scripts/modal.js"></script>
+    <script>
+      // Демо функции
+      async function showConfirmDemo() {
+        const confirmed = await window.modalModule.showConfirmModal({
+          title: "Удаление из корзины",
+          message: "Вы уверены, что хотите удалить эту игру из корзины?",
+          icon: "🗑️",
+          confirmText: "Удалить",
+          cancelText: "Отмена",
+        });
+
+        console.log("Результат:", confirmed ? "Подтверждено" : "Отменено");
+      }
+
+      async function showOrderDemo() {
+        await window.modalModule.showOrderSuccessModal({
+          orderId: "ABC-12345-XYZ",
+          games: [
+            { title: "Atomic Heart", price: 1999 },
+            { title: "Cyberpunk 2077", price: 1999 },
+            { title: "Elden Ring", price: 2499 },
+          ],
+          totalPrice: 6497,
+        });
+
+        console.log("Модальное окно закрыто");
+      }
+
+      async function showInfoDemo() {
+        await window.modalModule.showInfoModal({
+          title: "Информация",
+          message:
+            "Это пример информационного модального окна в стиле Atomic Heart. Вы можете использовать его для различных уведомлений.",
+          icon: "ℹ️",
+          buttonText: "Понятно",
+        });
+
+        console.log("Информация прочитана");
+      }
+    </script>
+  </body>
+</html>

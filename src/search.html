@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Поиск по играм - Атомная Лавка</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Russo+One&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles/style.css" />
+  </head>
+  <body>
+    <!-- Header Placeholder -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="catalog-main">
+      <div class="container">
+        <h1>Поиск по играм</h1>
+
+        <!-- Search Input -->
+        <div class="search-container">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Введите название или разработчика (мин. 2 символа)..."
+            class="search-input"
+          />
+          <button id="search-btn" class="search-btn">
+            <img
+              src="assets/images/search.svg"
+              alt="search"
+              style="
+                width: 18px;
+                height: 18px;
+                vertical-align: middle;
+                margin-right: 8px;
+              "
+            />
+            Найти
+          </button>
+        </div>
+
+        <!-- Filters Section -->
+        <section class="filters-section">
+          <div class="filters-container">
+            <div class="filter-group">
+              <label for="genre-filter">Жанр:</label>
+              <select id="genre-filter" class="filter-select">
+                <option value="">Все жанры</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="developer-filter">Разработчик:</label>
+              <select id="developer-filter" class="filter-select">
+                <option value="">Все разработчики</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="platform-filter">Платформа:</label>
+              <select id="platform-filter" class="filter-select">
+                <option value="">Все платформы</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="sort-filter">Сортировка:</label>
+              <select id="sort-filter" class="filter-select">
+                <option value="popularity">По популярности</option>
+                <option value="price-low">По цене (по возрастанию)</option>
+                <option value="price-high">По цене (по убыванию)</option>
+                <option value="newest">Сначала новые</option>
+                <option value="title">По названию</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <button id="clear-filters" class="clear-filters-btn">
+                Сбросить фильтры
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Search Results Info -->
+        <div id="search-results-container"></div>
+
+        <!-- Catalog Grid -->
+        <section class="catalog-section">
+          <div id="catalog-grid" class="catalog-grid">
+            <!-- Игры будут загружены через JavaScript -->
+            <div class="loading-state">
+              <div class="loading-spinner"></div>
+              <p>Загрузка каталога...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pagination -->
+        <section class="pagination-section">
+          <div id="pagination" class="pagination">
+            <!-- Пагинация будет создана через JavaScript -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-logo">
+            <img
+              src="assets/images/logo.svg"
+              alt="Атомная Лавка"
+              class="footer-logo-svg"
+            />
+            <h3>Атомная Лавка</h3>
+          </div>
+          <p>© 2024 Атомная Лавка. Магазин игровых ключей.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="scripts/header.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/search.js"></script>
+  </body>
+</html>

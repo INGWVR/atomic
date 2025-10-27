@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Atomic Heart Style Success Icon -->
+<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="successGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" style="stop-color:#00ff00;stop-opacity:1" />
+    <stop offset="50%" style="stop-color:#00cc00;stop-opacity:1" />
+    <stop offset="100%" style="stop-color:#009900;stop-opacity:1" />
+  </linearGradient>
+  
+  <filter id="successGlow">
+    <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+    <feMerge>
+      <feMergeNode in="coloredBlur"/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+</defs>
+
+<g filter="url(#successGlow)">
+<circle fill="url(#successGradient)" cx="25" cy="25" r="25"/>
+<polyline fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" points="38,15 22,33 12,25"/>
+</g>
+</svg>

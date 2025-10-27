@@ -1,0 +1,77 @@
+<!-- Header Component -->
+<header class="header">
+  <div class="container">
+    <div class="header-logo">
+      <a href="index.html" class="logo-link">
+        <img
+          src="assets/images/logo.svg"
+          alt="Атомная Лавка"
+          class="logo-svg"
+        />
+        <h1 class="logo-text">АТОМНАЯ ЛАВКА</h1>
+      </a>
+    </div>
+
+    <!-- Бургер-кнопка для мобильных устройств -->
+    <button
+      class="burger-menu"
+      id="burger-menu"
+      aria-label="Открыть меню"
+      aria-expanded="false"
+    >
+      <span class="burger-line"></span>
+      <span class="burger-line"></span>
+      <span class="burger-line"></span>
+    </button>
+
+    <!-- Мобильное меню overlay -->
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+
+    <!-- Навигация и действия -->
+    <div class="header-nav-wrapper" id="header-nav-wrapper">
+      <nav class="nav">
+        <a href="index.html" class="nav-link" data-page="index">Каталог</a>
+        <a href="cart.html" class="nav-link" data-page="cart"
+          >Корзина (<span id="cart-count">0</span>)</a
+        >
+        <a href="admin/login.html" class="nav-link" data-page="admin"
+          >Админ-панель</a
+        >
+      </nav>
+
+      <div class="header-search" id="header-search-btn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="11"
+            cy="11"
+            r="8"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+          <path
+            d="M21 21l-4.35-4.35"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <div class="user-actions">
+        <!-- Для неавторизованных пользователей -->
+        <div class="auth-buttons" id="auth-buttons">
+          <a href="login.html" class="nav-link">Войти</a>
+          <a href="register.html" class="nav-link">Регистрация</a>
+        </div>
+
+        <!-- Для авторизованных пользователей -->
+        <div class="user-info" id="user-info" style="display: none">
+          <span class="user-name" id="user-name">Пользователь</span>
+        </div>
+        <button class="logout-btn" id="logout-btn" style="display: none">
+          Выйти
+        </button>
+      </div>
+    </div>
+  </div>
+</header>

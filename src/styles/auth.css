@@ -1,0 +1,247 @@
+/* ========================================
+   Auth Pages - Стили страниц авторизации
+   Атомная Лавка - Atomic Heart Style
+   ======================================== */
+
+.auth-page {
+  min-height: calc(100vh - 200px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: linear-gradient(
+    135deg,
+    var(--atomic-black) 0%,
+    var(--atomic-dark-gray) 100%
+  );
+}
+
+.auth-wrapper {
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.auth-form-container {
+  background: var(--atomic-dark-gray);
+  border: 2px solid var(--atomic-red);
+  border-radius: 10px;
+  padding: 40px;
+  box-shadow: var(--shadow-strong), var(--shadow-red);
+}
+
+.auth-title {
+  font-family: var(--font-title);
+  font-size: 32px;
+  color: var(--atomic-red);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  text-align: center;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
+}
+
+.auth-subtitle {
+  color: var(--atomic-light-gray);
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 14px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.auth-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-form .form-group label {
+  color: var(--atomic-red);
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.auth-form .form-group input {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--atomic-black);
+  color: var(--atomic-white);
+  border: 2px solid var(--atomic-gray);
+  border-radius: 5px;
+  font-family: var(--font-main);
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.auth-form .form-group input:focus {
+  outline: none;
+  border-color: var(--atomic-red);
+  box-shadow: var(--shadow-red);
+}
+
+.auth-form .form-group input::placeholder {
+  color: var(--atomic-light-gray);
+  opacity: 0.6;
+}
+
+.form-hint {
+  color: var(--atomic-light-gray);
+  font-size: 12px;
+  margin-top: -4px;
+}
+
+.btn-primary.auth-submit {
+  width: 100%;
+  padding: 16px;
+  background: var(--gradient-red);
+  color: var(--atomic-white);
+  border: none;
+  border-radius: 5px;
+  font-family: var(--font-main);
+  font-weight: 700;
+  font-size: 16px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 10px;
+  box-shadow: var(--shadow-red);
+  letter-spacing: 1px;
+}
+
+.btn-primary.auth-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+}
+
+.btn-primary.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.auth-links {
+  margin-top: 25px;
+  text-align: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--atomic-gray);
+}
+
+.auth-links p {
+  color: var(--atomic-light-gray);
+  font-size: 14px;
+}
+
+.auth-link {
+  color: var(--atomic-red);
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+  text-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+}
+
+/* Сообщения об ошибках и успехе */
+.auth-error,
+.auth-success {
+  padding: 12px 16px;
+  border-radius: 5px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  text-align: center;
+  animation: slideDown 0.3s ease;
+}
+
+.auth-error {
+  background: rgba(255, 0, 0, 0.2);
+  border: 1px solid var(--atomic-red);
+  color: var(--atomic-red);
+}
+
+.auth-success {
+  background: rgba(0, 255, 0, 0.2);
+  border: 1px solid var(--atomic-accent);
+  color: var(--atomic-accent);
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Индикатор загрузки */
+.auth-loading {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--atomic-gray);
+  border-top: 2px solid var(--atomic-white);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Адаптивность */
+@media (max-width: 600px) {
+  .auth-form-container {
+    padding: 30px 20px;
+  }
+
+  .auth-title {
+    font-size: 24px;
+  }
+
+  .auth-subtitle {
+    font-size: 13px;
+  }
+}
+
+/* Для уже авторизованных пользователей */
+.auth-info {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.auth-info h2 {
+  color: var(--atomic-red);
+  font-family: var(--font-title);
+  font-size: 24px;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+
+.auth-info p {
+  color: var(--atomic-light-gray);
+  margin-bottom: 30px;
+}
+
+.auth-info .btn-primary {
+  display: inline-block;
+  padding: 12px 30px;
+  text-decoration: none;
+}

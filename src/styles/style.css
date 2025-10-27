@@ -1,0 +1,1089 @@
+/* ========================================
+   Atomic Store - Стили в духе Atomic Heart
+   ========================================
+   Цветовая схема: красный, черный, серый
+   Шрифты: Orbitron, Russo One (футуристические)
+   ======================================== */
+
+:root {
+  /* Цветовая палитра Atomic Heart */
+  --atomic-red: #ff0000;
+  --atomic-dark-red: #cc0000;
+  --atomic-black: #0a0a0a;
+  --atomic-dark-gray: #1a1a1a;
+  --atomic-gray: #2a2a2a;
+  --atomic-light-gray: #808080;
+  --atomic-white: #f5f5f5;
+  --atomic-accent: #00ff00;
+
+  /* Градиенты */
+  --gradient-red: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+  --gradient-dark: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+
+  /* Тени */
+  --shadow-red: 0 0 20px rgba(255, 0, 0, 0.5);
+  --shadow-strong: 0 10px 40px rgba(0, 0, 0, 0.8);
+
+  /* Шрифты */
+  --font-main: "Orbitron", sans-serif;
+  --font-title: "Russo One", sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--atomic-black);
+  background-image: linear-gradient(
+      45deg,
+      transparent 24%,
+      rgba(255, 0, 0, 0.05) 25%,
+      rgba(255, 0, 0, 0.05) 26%,
+      transparent 27%,
+      transparent 74%,
+      rgba(255, 0, 0, 0.05) 75%,
+      rgba(255, 0, 0, 0.05) 76%,
+      transparent 77%,
+      transparent
+    ),
+    linear-gradient(
+      45deg,
+      transparent 24%,
+      rgba(255, 0, 0, 0.05) 25%,
+      rgba(255, 0, 0, 0.05) 26%,
+      transparent 27%,
+      transparent 74%,
+      rgba(255, 0, 0, 0.05) 75%,
+      rgba(255, 0, 0, 0.05) 76%,
+      transparent 77%,
+      transparent
+    );
+  background-size: 50px 50px;
+  background-position: 0 0, 25px 25px;
+  color: var(--atomic-white);
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ========================================
+   Header
+   ======================================== */
+
+.header {
+  background: var(--gradient-dark);
+  border-bottom: 3px solid var(--atomic-red);
+  padding: 20px 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: var(--shadow-strong);
+}
+
+.header .container {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.header-logo {
+  flex-shrink: 0;
+}
+
+.header-logo .logo-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  transition: transform 0.3s ease;
+}
+
+.header-logo .logo-link:hover {
+  transform: scale(1.05);
+}
+
+.header-logo .logo-svg {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.6));
+  transition: filter 0.3s ease;
+}
+
+.header-logo .logo-link:hover .logo-svg {
+  filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.9));
+}
+
+.header-logo .logo-text {
+  font-family: var(--font-title);
+  font-size: 28px;
+  color: var(--atomic-red);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
+  margin: 0;
+}
+
+.nav {
+  display: flex;
+  gap: 30px;
+  flex: 1;
+}
+
+.nav-link {
+  color: var(--atomic-white);
+  text-decoration: none;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 10px 15px;
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+  font-size: 14px;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--atomic-red);
+  border-color: var(--atomic-red);
+  box-shadow: var(--shadow-red);
+}
+
+.header-search {
+  cursor: pointer;
+  color: var(--atomic-white);
+  padding: 10px;
+  transition: color 0.3s ease;
+}
+
+.header-search:hover {
+  color: var(--atomic-red);
+}
+
+.user-actions {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.auth-buttons {
+  display: flex;
+  gap: 15px;
+}
+
+/* Бургер-меню (скрыто на десктопе) */
+.burger-menu {
+  display: none;
+  flex-direction: column;
+  justify-content: space-around;
+  width: 30px;
+  height: 30px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  z-index: 1100;
+  position: relative;
+}
+
+.burger-line {
+  width: 100%;
+  height: 3px;
+  background: var(--atomic-red);
+  border-radius: 2px;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+}
+
+/* Анимация бургера при открытии */
+.burger-menu.active .burger-line:nth-child(1) {
+  transform: translateY(9px) rotate(45deg);
+}
+
+.burger-menu.active .burger-line:nth-child(2) {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+.burger-menu.active .burger-line:nth-child(3) {
+  transform: translateY(-9px) rotate(-45deg);
+}
+
+/* Overlay для мобильного меню */
+.mobile-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.mobile-overlay.active {
+  display: block;
+  opacity: 1;
+}
+
+/* Обертка навигации для мобильного меню */
+.header-nav-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  flex: 1;
+}
+
+.logout-btn {
+  background: var(--gradient-red);
+  color: var(--atomic-white);
+  border: none;
+  padding: 10px 20px;
+  font-family: var(--font-main);
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-red);
+}
+
+.logout-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+}
+
+/* ========================================
+   Main Content
+   ======================================== */
+
+.catalog-main {
+  padding: 60px 0;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.page-title {
+  font-family: var(--font-title);
+  font-size: 48px;
+  color: var(--atomic-red);
+  text-transform: uppercase;
+  margin-bottom: 15px;
+  text-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+}
+
+.page-subtitle {
+  font-size: 18px;
+  color: var(--atomic-light-gray);
+  letter-spacing: 1px;
+}
+
+/* ========================================
+   Search
+   ======================================== */
+
+.search-container {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 40px;
+  align-items: stretch;
+}
+
+.search-input {
+  flex: 1;
+  padding: 15px 25px;
+  background: var(--atomic-dark-gray);
+  border: 2px solid var(--atomic-gray);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-family: "Orbitron", sans-serif;
+  font-size: 16px;
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--atomic-red);
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+}
+
+.search-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.6;
+}
+
+.search-btn {
+  padding: 15px 35px;
+  background: var(--gradient-red);
+  border: none;
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-family: "Orbitron", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  box-shadow: var(--shadow-red);
+}
+
+.search-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+}
+
+.search-btn:active {
+  transform: translateY(0);
+}
+
+.search-results-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 20px 25px;
+  background: var(--atomic-dark-gray);
+  border-radius: 10px;
+  border: 2px solid var(--atomic-gray);
+}
+
+.search-results-count {
+  color: var(--text-primary);
+  font-family: "Orbitron", sans-serif;
+  font-size: 16px;
+  margin: 0;
+}
+
+.search-results-count strong {
+  color: var(--atomic-red);
+  font-size: 18px;
+}
+
+.clear-search-btn {
+  padding: 10px 20px;
+  background: transparent;
+  border: 2px solid var(--atomic-red);
+  border-radius: 8px;
+  color: var(--atomic-red);
+  font-family: "Orbitron", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.clear-search-btn:hover {
+  background: var(--atomic-red);
+  color: var(--text-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+}
+
+.clear-search-btn:active {
+  transform: translateY(0);
+}
+
+/* Кнопки действий в блоках поиска */
+.search-action-btn {
+  padding: 12px 30px;
+  background: var(--gradient-red);
+  border: none;
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-family: "Orbitron", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 20px;
+  box-shadow: var(--shadow-red);
+}
+
+.search-action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+}
+
+.search-action-btn:active {
+  transform: translateY(0);
+}
+
+/* ========================================
+   Filters
+   ======================================== */
+
+.filters-section {
+  background: var(--atomic-dark-gray);
+  padding: 30px;
+  border-radius: 10px;
+  border: 2px solid var(--atomic-gray);
+  margin-bottom: 60px;
+}
+
+.filters-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  align-items: end;
+}
+
+.filter-group label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--atomic-red);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.filter-select {
+  width: 100%;
+  padding: 12px 15px;
+  background: var(--atomic-black);
+  color: var(--atomic-white);
+  border: 2px solid var(--atomic-gray);
+  border-radius: 5px;
+  font-family: var(--font-main);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.filter-select:hover,
+.filter-select:focus {
+  border-color: var(--atomic-red);
+  box-shadow: var(--shadow-red);
+  outline: none;
+}
+
+.clear-filters-btn {
+  width: 100%;
+  padding: 12px 20px;
+  background: var(--gradient-red);
+  color: var(--atomic-white);
+  border: none;
+  border-radius: 5px;
+  font-family: var(--font-main);
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-red);
+}
+
+.clear-filters-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+}
+
+/* ========================================
+   Sections
+   ======================================== */
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-family: var(--font-title);
+  font-size: 32px;
+  color: var(--atomic-red);
+  text-transform: uppercase;
+  margin-bottom: 30px;
+  letter-spacing: 2px;
+}
+
+.section-icon {
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.6));
+  transition: filter 0.3s ease;
+  flex-shrink: 0;
+}
+
+.section-title:hover .section-icon {
+  filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.9));
+}
+
+.featured-section {
+  margin-bottom: 60px;
+}
+
+/* ========================================
+   Game Cards
+   ======================================== */
+
+.featured-grid,
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 30px;
+}
+
+.game-card {
+  background: var(--gradient-dark);
+  border: 2px solid var(--atomic-gray);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.game-card:hover {
+  border-color: var(--atomic-red);
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-strong), var(--shadow-red);
+}
+
+.game-cover {
+  width: 100%;
+  height: 300px;
+  overflow: hidden;
+  position: relative;
+  background: var(--atomic-black);
+}
+
+.game-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center; /* Прижимаем изображение к верху */
+  transition: transform 0.3s ease;
+}
+
+.game-cover img.game-placeholder {
+  object-fit: contain;
+  padding: 40px;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  opacity: 0.9;
+}
+
+.game-card:hover .game-cover img {
+  transform: scale(1.1);
+}
+
+.game-info {
+  padding: 20px;
+}
+
+.game-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.game-genre,
+.game-platform {
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.game-genre {
+  background: var(--atomic-red);
+  color: var(--atomic-white);
+}
+
+.game-platform {
+  background: var(--atomic-gray);
+  color: var(--atomic-white);
+}
+
+.game-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--atomic-white);
+}
+
+.game-developer {
+  font-size: 14px;
+  color: var(--atomic-light-gray);
+  margin-bottom: 15px;
+}
+
+.game-footer {
+  padding: 0 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.game-price {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--atomic-red);
+}
+
+/* ========================================
+   Buttons
+   ======================================== */
+
+/* Primary button - базовый стиль для всех главных кнопок */
+.btn-primary {
+  display: inline-block;
+  padding: 12px 30px;
+  background: var(--gradient-red);
+  border: none;
+  border-radius: 8px;
+  color: var(--atomic-white);
+  font-family: "Orbitron", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: var(--shadow-red);
+  text-decoration: none;
+  text-align: center;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Buy button - кнопка в карточках игр */
+.buy-btn {
+  width: 100%;
+  padding: 12px;
+  background: var(--gradient-red);
+  color: var(--atomic-white);
+  border: none;
+  border-radius: 5px;
+  font-family: var(--font-main);
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-red);
+}
+
+.buy-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+}
+
+/* ========================================
+   Loading & Empty States
+   ======================================== */
+
+.loading-state,
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--atomic-light-gray);
+}
+
+.loading-spinner {
+  border: 4px solid var(--atomic-gray);
+  border-top: 4px solid var(--atomic-red);
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20px;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* ========================================
+   Pagination
+   ======================================== */
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 60px;
+}
+
+.pagination-btn {
+  padding: 12px 20px;
+  background: var(--atomic-dark-gray);
+  color: var(--atomic-white);
+  border: 2px solid var(--atomic-gray);
+  border-radius: 5px;
+  font-family: var(--font-main);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.pagination-btn:hover,
+.pagination-btn.active {
+  background: var(--gradient-red);
+  border-color: var(--atomic-red);
+  box-shadow: var(--shadow-red);
+}
+
+.pagination-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   Footer
+   ======================================== */
+
+.footer {
+  background: var(--gradient-dark);
+  border-top: 3px solid var(--atomic-red);
+  padding: 60px 0 30px;
+  margin-top: 80px;
+}
+
+.footer-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  margin-bottom: 40px;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.footer-logo-svg {
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 0 6px rgba(255, 0, 0, 0.5));
+}
+
+.footer-logo h3 {
+  font-family: var(--font-title);
+  font-size: 24px;
+  color: var(--atomic-red);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.footer-description {
+  color: var(--atomic-light-gray);
+  line-height: 1.6;
+}
+
+.footer-right {
+  display: flex;
+  gap: 60px;
+}
+
+.footer-column h4 {
+  color: var(--atomic-red);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.footer-column ul {
+  list-style: none;
+}
+
+.footer-column ul li {
+  margin-bottom: 10px;
+}
+
+.footer-column ul li a {
+  color: var(--atomic-light-gray);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer-column ul li a:hover {
+  color: var(--atomic-red);
+}
+
+.footer-bottom {
+  text-align: center;
+  padding-top: 30px;
+  border-top: 1px solid var(--atomic-gray);
+  color: var(--atomic-light-gray);
+}
+
+/* ========================================
+   AI Рекомендации - Бейджи
+   ======================================== */
+
+.ai-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: linear-gradient(135deg, #00ff00 0%, #00cc00 100%);
+  color: var(--atomic-black);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 15px rgba(0, 255, 0, 0.6);
+  z-index: 10;
+  animation: aiPulse 2s infinite;
+  cursor: help;
+}
+
+@keyframes aiPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 15px rgba(0, 255, 0, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(0, 255, 0, 0.9);
+  }
+}
+
+.game-card.ai-recommended {
+  border: 2px solid rgba(0, 255, 0, 0.3);
+  position: relative;
+}
+
+.game-card.ai-recommended:hover {
+  border-color: rgba(0, 255, 0, 0.6);
+  box-shadow: 0 0 30px rgba(0, 255, 0, 0.3), var(--shadow-red);
+}
+
+.game-card.ai-recommended::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 255, 0, 0.05) 0%,
+    transparent 50%,
+    rgba(0, 255, 0, 0.05) 100%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.game-card.ai-recommended:hover::before {
+  opacity: 1;
+}
+
+/* Loading state для AI */
+.loading-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--atomic-light-gray);
+}
+
+.loading-state p {
+  margin-top: 20px;
+  font-size: 16px;
+  color: var(--atomic-accent);
+  animation: aiLoadingText 1.5s infinite;
+}
+
+@keyframes aiLoadingText {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+
+@media (max-width: 1250px) {
+  /* Header для мобильных */
+  .header .container {
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  /* Показываем бургер-меню */
+  .burger-menu {
+    display: flex;
+  }
+
+  /* Скрываем логотип текст на очень маленьких экранах */
+  @media (max-width: 480px) {
+    .header-logo .logo-text {
+      font-size: 20px;
+    }
+  }
+
+  /* Мобильное меню */
+  .header-nav-wrapper {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 80%;
+    max-width: 320px;
+    height: 100vh;
+    background: var(--gradient-dark);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 80px 0 20px;
+    transition: right 0.3s ease;
+    z-index: 1000;
+    box-shadow: -5px 0 15px rgba(0, 0, 0, 0.5);
+    overflow-y: auto;
+  }
+
+  .header-nav-wrapper.active {
+    right: 0;
+  }
+
+  /* Навигация в мобильном меню */
+  .nav {
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+  }
+
+  .nav-link {
+    padding: 20px 30px;
+    border: none;
+    border-bottom: 1px solid var(--atomic-gray);
+    text-align: left;
+    font-size: 16px;
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    background: rgba(255, 0, 0, 0.1);
+    border-bottom: 1px solid var(--atomic-red);
+  }
+
+  /* Поиск в мобильном меню */
+  .header-search {
+    padding: 20px 30px;
+    border-bottom: 1px solid var(--atomic-gray);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-search::after {
+    content: "Поиск";
+    color: var(--atomic-white);
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* User actions в мобильном меню */
+  .user-actions {
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+    margin-top: auto;
+  }
+
+  .auth-buttons {
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+  }
+
+  .auth-buttons .nav-link {
+    text-align: center;
+  }
+
+  .user-info {
+    padding: 20px 30px;
+    border-bottom: 1px solid var(--atomic-gray);
+    text-align: center;
+  }
+
+  .logout-btn {
+    width: calc(100% - 60px);
+    margin: 20px 30px;
+    padding: 15px;
+  }
+
+  .page-title {
+    font-size: 32px;
+  }
+
+  .section-title {
+    font-size: 24px;
+    gap: 10px;
+  }
+
+  .section-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .search-container {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .search-btn {
+    width: 100%;
+    padding: 12px 20px;
+  }
+
+  .search-results-info {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+  }
+
+  .clear-search-btn {
+    width: 100%;
+  }
+
+  .featured-grid,
+  .catalog-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}

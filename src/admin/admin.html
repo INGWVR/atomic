@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Админ-панель — Атомная Лавка</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Russo+One&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../styles/style.css" />
+    <style>
+      body {
+        background-color: var(--atomic-black);
+        color: var(--atomic-white);
+      }
+
+      .admin-content {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
+
+      .admin-content h1 {
+        font-family: var(--font-title);
+        font-size: 42px;
+        color: var(--atomic-red);
+        text-transform: uppercase;
+        margin-bottom: 40px;
+        text-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+      }
+
+      .section {
+        background: var(--atomic-dark-gray);
+        border: 2px solid var(--atomic-gray);
+        border-radius: 10px;
+        padding: 30px;
+        margin-bottom: 40px;
+      }
+
+      .section h2 {
+        font-family: var(--font-title);
+        font-size: 28px;
+        color: var(--atomic-red);
+        text-transform: uppercase;
+        margin-bottom: 25px;
+        letter-spacing: 2px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--atomic-red);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 1px;
+      }
+
+      .form-group input,
+      .form-group textarea,
+      .form-group select {
+        width: 100%;
+        padding: 12px 15px;
+        background: var(--atomic-black);
+        color: var(--atomic-white);
+        border: 2px solid var(--atomic-gray);
+        border-radius: 5px;
+        font-family: var(--font-main);
+        font-size: 14px;
+        transition: all 0.3s ease;
+      }
+
+      .form-group input:focus,
+      .form-group textarea:focus,
+      .form-group select:focus {
+        outline: none;
+        border-color: var(--atomic-red);
+        box-shadow: var(--shadow-red);
+      }
+
+      .form-group textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+      }
+
+      .btn {
+        background: var(--gradient-red);
+        color: var(--atomic-white);
+        border: none;
+        padding: 12px 24px;
+        border-radius: 5px;
+        font-family: var(--font-main);
+        font-weight: 600;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-red);
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+      }
+
+      .btn-danger {
+        background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+
+      table thead {
+        background: var(--atomic-black);
+      }
+
+      table th {
+        padding: 15px;
+        text-align: left;
+        color: var(--atomic-red);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 1px;
+        border-bottom: 2px solid var(--atomic-red);
+      }
+
+      table td {
+        padding: 15px;
+        border-bottom: 1px solid var(--atomic-gray);
+        color: var(--atomic-white);
+      }
+
+      table tbody tr:hover {
+        background: var(--atomic-black);
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .actions .btn {
+        padding: 8px 16px;
+        font-size: 11px;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: var(--atomic-light-gray);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .error {
+        background: rgba(255, 0, 0, 0.2);
+        color: var(--atomic-red);
+        padding: 15px;
+        border-radius: 5px;
+        border: 1px solid var(--atomic-red);
+        margin-bottom: 20px;
+      }
+
+      .success {
+        background: rgba(0, 255, 0, 0.2);
+        color: var(--atomic-accent);
+        padding: 15px;
+        border-radius: 5px;
+        border: 1px solid var(--atomic-accent);
+        margin-bottom: 20px;
+      }
+
+      .admin-active {
+        color: var(--atomic-red) !important;
+        border-color: var(--atomic-red) !important;
+      }
+
+      .logout-btn {
+        background: var(--gradient-red);
+        padding: 10px 20px;
+        border-radius: 5px;
+      }
+
+      /* Мультивыбор для жанров и платформ */
+      .multi-select-container {
+        position: relative;
+      }
+
+      .multi-select-label {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-height: 40px;
+        padding: 8px;
+        background: var(--atomic-black);
+        border: 2px solid var(--atomic-gray);
+        border-radius: 5px;
+        cursor: pointer;
+        align-items: center;
+      }
+
+      .multi-select-label.focus {
+        border-color: var(--atomic-red);
+        box-shadow: var(--shadow-red);
+      }
+
+      .selected-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--atomic-red);
+        color: var(--atomic-white);
+        padding: 4px 10px;
+        border-radius: 3px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .selected-tag .remove {
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .multi-select-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--atomic-dark-gray);
+        border: 2px solid var(--atomic-red);
+        border-radius: 5px;
+        margin-top: 5px;
+        max-height: 200px;
+        overflow-y: auto;
+        z-index: 1000;
+        display: none;
+      }
+
+      .multi-select-dropdown.show {
+        display: block;
+      }
+
+      .multi-select-option {
+        padding: 10px 15px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .multi-select-option:hover {
+        background: var(--atomic-black);
+      }
+
+      .multi-select-option.selected {
+        background: var(--atomic-red);
+        color: var(--atomic-white);
+      }
+
+      /* AI Стили */
+      .btn-ai {
+        background: linear-gradient(135deg, #00d9ff 0%, #0099ff 100%);
+        box-shadow: 0 0 20px rgba(0, 217, 255, 0.6);
+      }
+
+      .btn-ai:hover {
+        box-shadow: 0 0 30px rgba(0, 217, 255, 0.9);
+      }
+
+      .btn-ai-generate {
+        background: linear-gradient(135deg, #ff00ff 0%, #cc00cc 100%);
+        padding: 6px 12px;
+        font-size: 10px;
+      }
+
+      .btn-ai-generate:hover {
+        box-shadow: 0 0 20px rgba(255, 0, 255, 0.8);
+      }
+
+      .ai-recommendations-section {
+        padding: 20px;
+      }
+
+      .ai-result {
+        margin-top: 30px;
+        padding: 25px;
+        background: var(--atomic-black);
+        border: 2px solid var(--atomic-accent);
+        border-radius: 8px;
+        box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+      }
+
+      .ai-result h3 {
+        color: var(--atomic-accent);
+        margin-bottom: 20px;
+        font-size: 20px;
+      }
+
+      .ai-content {
+        color: var(--atomic-white);
+      }
+
+      .ai-summary {
+        margin-bottom: 25px;
+        padding: 15px;
+        background: rgba(0, 217, 255, 0.1);
+        border-left: 3px solid var(--atomic-accent);
+        border-radius: 5px;
+      }
+
+      .ai-meta {
+        margin-bottom: 10px;
+        font-size: 14px;
+        color: var(--atomic-light-gray);
+      }
+
+      .ai-meta strong {
+        color: var(--atomic-accent);
+      }
+
+      .ai-raw-response {
+        margin-top: 20px;
+      }
+
+      .ai-response-text {
+        background: var(--atomic-dark-gray);
+        padding: 20px;
+        border-radius: 5px;
+        border: 1px solid var(--atomic-gray);
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-x: auto;
+        color: var(--atomic-white);
+        font-family: "Courier New", monospace;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .recommendations-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+      }
+
+      .recommendation-card {
+        background: var(--atomic-dark-gray);
+        border: 1px solid var(--atomic-gray);
+        border-radius: 8px;
+        padding: 20px;
+        transition: all 0.3s ease;
+      }
+
+      .recommendation-card:hover {
+        border-color: var(--atomic-accent);
+        box-shadow: 0 0 15px rgba(0, 217, 255, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .rec-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .rec-number {
+        background: var(--atomic-red);
+        color: white;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+      }
+
+      .rec-confidence {
+        background: var(--atomic-accent);
+        color: var(--atomic-black);
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .rec-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: var(--atomic-white);
+        margin-bottom: 8px;
+      }
+
+      .rec-author {
+        color: var(--atomic-light-gray);
+        margin-bottom: 12px;
+        font-size: 14px;
+      }
+
+      .rec-reasoning {
+        color: var(--atomic-light-gray);
+        font-size: 13px;
+        line-height: 1.5;
+        margin-bottom: 10px;
+      }
+
+      .rec-tone,
+      .rec-time {
+        font-size: 12px;
+        color: var(--atomic-accent);
+        margin-top: 8px;
+      }
+
+      /* Промпты */
+      #prompts-list {
+        display: grid;
+        gap: 25px;
+      }
+
+      .prompt-card {
+        background: var(--atomic-black);
+        border: 2px solid var(--atomic-gray);
+        border-radius: 8px;
+        padding: 25px;
+        transition: all 0.3s ease;
+      }
+
+      .prompt-card:hover {
+        border-color: var(--atomic-red);
+        box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
+      }
+
+      .prompt-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+
+      .prompt-card-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: var(--atomic-red);
+        text-transform: uppercase;
+      }
+
+      .prompt-card-id {
+        font-size: 12px;
+        color: var(--atomic-light-gray);
+        background: var(--atomic-dark-gray);
+        padding: 4px 10px;
+        border-radius: 4px;
+      }
+
+      .prompt-textarea {
+        width: 100%;
+        min-height: 200px;
+        padding: 15px;
+        background: var(--atomic-dark-gray);
+        color: var(--atomic-white);
+        border: 2px solid var(--atomic-gray);
+        border-radius: 5px;
+        font-family: "Courier New", monospace;
+        font-size: 13px;
+        line-height: 1.6;
+        resize: vertical;
+        transition: all 0.3s ease;
+      }
+
+      .prompt-textarea:focus {
+        outline: none;
+        border-color: var(--atomic-red);
+        box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+      }
+
+      .prompt-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 15px;
+      }
+
+      .prompt-meta {
+        font-size: 12px;
+        color: var(--atomic-light-gray);
+      }
+
+      .btn-save-prompt {
+        background: var(--gradient-red);
+        color: var(--atomic-white);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .btn-save-prompt:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+      }
+
+      .btn-save-prompt:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .prompt-status {
+        margin-left: 10px;
+        padding: 3px 8px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: bold;
+      }
+
+      .prompt-status.success {
+        background: rgba(0, 255, 0, 0.2);
+        color: var(--atomic-accent);
+      }
+
+      .prompt-status.error {
+        background: rgba(255, 0, 0, 0.2);
+        color: var(--atomic-red);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="container">
+        <div class="header-logo">
+          <a href="../index.html" class="logo-link">
+            <img
+              src="../assets/images/logo.svg"
+              alt="Атомная Лавка"
+              class="logo-svg"
+            />
+            <h1 class="logo-text">АТОМНАЯ ЛАВКА</h1>
+          </a>
+        </div>
+
+        <nav class="nav">
+          <a href="../index.html" class="nav-link">Каталог</a>
+          <a href="../cart.html" class="nav-link"
+            >Корзина (<span id="cart-count">0</span>)</a
+          >
+          <span class="nav-link admin-active">Админ-панель</span>
+        </nav>
+
+        <div class="user-actions">
+          <div class="auth-buttons" id="auth-buttons">
+            <a href="../index.html" class="nav-link">Вернуться на сайт</a>
+            <button id="logout-btn" class="nav-link logout-btn">Выйти</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-content">
+      <h1>⚡ Панель администратора</h1>
+
+      <div class="section">
+        <h2>
+          <img
+            src="../assets/images/gamepad.svg"
+            alt="gamepad"
+            class="section-icon"
+            style="
+              width: 32px;
+              height: 32px;
+              vertical-align: middle;
+              filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.6));
+            "
+          />
+          Добавить/Редактировать игру
+        </h2>
+        <form id="product-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="title">Название игры:</label>
+              <input type="text" id="title" name="title" required />
+            </div>
+
+            <div class="form-group">
+              <label for="developer_name">Разработчик:</label>
+              <input
+                type="text"
+                id="developer_name"
+                name="developer_name"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Описание:</label>
+            <textarea id="description" name="description"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cover_image_url">Ссылка на обложку:</label>
+              <input type="url" id="cover_image_url" name="cover_image_url" />
+            </div>
+
+            <div class="form-group">
+              <label for="price">Цена (₽):</label>
+              <input
+                type="number"
+                id="price"
+                name="price"
+                step="0.01"
+                min="0"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="release_year">Год выпуска:</label>
+              <input
+                type="number"
+                id="release_year"
+                name="release_year"
+                min="1950"
+                max="2030"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="steam_app_id">Steam App ID:</label>
+              <input type="text" id="steam_app_id" name="steam_app_id" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Жанры:</label>
+              <div id="genres-multi-select" class="multi-select-container">
+                <div class="multi-select-label" id="genres-label">
+                  <span style="color: var(--atomic-light-gray)"
+                    >Выберите жанры...</span
+                  >
+                </div>
+                <div class="multi-select-dropdown" id="genres-dropdown"></div>
+              </div>
+              <input type="hidden" id="genre_ids" name="genre_ids" />
+            </div>
+
+            <div class="form-group">
+              <label>Платформы:</label>
+              <div id="platforms-multi-select" class="multi-select-container">
+                <div class="multi-select-label" id="platforms-label">
+                  <span style="color: var(--atomic-light-gray)"
+                    >Выберите платформы...</span
+                  >
+                </div>
+                <div
+                  class="multi-select-dropdown"
+                  id="platforms-dropdown"
+                ></div>
+              </div>
+              <input type="hidden" id="platform_ids" name="platform_ids" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn">Сохранить</button>
+        </form>
+      </div>
+
+      <div class="section">
+        <h2>📦 Игры в каталоге</h2>
+        <div id="loading" class="loading">Загрузка игр...</div>
+        <div id="error-message" class="error hidden"></div>
+        <div id="success-message" class="success hidden"></div>
+
+        <table id="products-table" class="hidden">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Название</th>
+              <th>Разработчик</th>
+              <th>Жанры</th>
+              <th>Платформы</th>
+              <th>Цена</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Данные будут загружены через JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- AI Центр управления промптами -->
+      <div class="section">
+        <h2>🤖 AI Центр управления (Редактор промптов)</h2>
+        <div id="prompts-loading" class="loading hidden">
+          Загрузка промптов...
+        </div>
+        <div id="prompts-list"></div>
+      </div>
+
+      <!-- AI Рекомендации -->
+      <div class="section">
+        <h2>🎯 AI Рекомендации игр</h2>
+        <div class="ai-recommendations-section">
+          <div class="form-group">
+            <label for="ai-prompt">Запрос для AI-рекомендаций:</label>
+            <textarea
+              id="ai-prompt"
+              placeholder="Например: Посоветуй игры для расслабления вечером, стратегии или RPG"
+              rows="4"
+            ></textarea>
+          </div>
+
+          <button id="generate-btn" class="btn btn-ai">
+            🎮 Получить рекомендации
+          </button>
+
+          <div id="ai-loading" class="loading hidden">
+            Генерация рекомендаций...
+          </div>
+
+          <div id="ai-result" class="ai-result hidden">
+            <h3>Результат AI-анализа:</h3>
+            <div class="ai-content"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="admin.js"></script>
+  </body>
+</html>

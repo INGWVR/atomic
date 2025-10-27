@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Детали игры — Атомная Лавка</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Russo+One&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles/style.css" />
+    <link rel="stylesheet" href="styles/game-detail.css" />
+  </head>
+  <body>
+    <!-- Header Placeholder -->
+    <div id="header-placeholder"></div>
+
+    <!-- Game Detail Section -->
+    <section class="game-detail-section" id="game-detail">
+      <div class="container">
+        <div class="loading-state">
+          <div class="loading-spinner"></div>
+          <p>Загрузка информации об игре...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Steam Reviews Section -->
+    <section
+      class="steam-reviews-section"
+      id="steam-reviews"
+      style="display: none"
+    >
+      <div class="container">
+        <h2 class="section-title">
+          <img src="assets/images/star.svg" alt="star" class="section-icon" />
+          Популярные отзывы Steam
+        </h2>
+        <div id="steam-reviews-content" class="reviews-grid">
+          <!-- Отзывы будут загружены через JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Additional Content (DLC) Section -->
+    <section class="dlc-section" id="dlc-section" style="display: none">
+      <div class="container">
+        <h2 class="section-title">📦 Дополнительный контент (DLC)</h2>
+        <div id="dlc-content" class="dlc-grid">
+          <!-- DLC будут загружены через JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Other Games by Developer -->
+    <section class="related-games-section">
+      <div class="container">
+        <h2 class="section-title">
+          <img
+            src="assets/images/gamepad.svg"
+            alt="gamepad"
+            class="section-icon"
+          />
+          Другие игры разработчика
+        </h2>
+        <div id="developer-games" class="related-games-grid">
+          <!-- Игры будут загружены через JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Similar Genre Games -->
+    <section class="related-games-section">
+      <div class="container">
+        <h2 class="section-title">
+          <img
+            src="assets/images/targer.svg"
+            alt="target"
+            class="section-icon"
+          />
+          Игры похожего жанра
+        </h2>
+        <div id="genre-games" class="related-games-grid">
+          <!-- Игры будут загружены через JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-left">
+            <div class="footer-logo">
+              <img
+                src="assets/images/logo.svg"
+                alt="Атомная Лавка"
+                class="footer-logo-svg"
+              />
+              <h3>АТОМНАЯ ЛАВКА</h3>
+            </div>
+            <p class="footer-description">
+              Магазин игровых ключей для всех платформ
+            </p>
+          </div>
+          <div class="footer-right">
+            <div class="footer-column">
+              <h4>Платформы</h4>
+              <ul>
+                <li><a href="#">PC</a></li>
+                <li><a href="#">PlayStation</a></li>
+                <li><a href="#">Xbox</a></li>
+                <li><a href="#">Nintendo Switch</a></li>
+              </ul>
+            </div>
+            <div class="footer-column">
+              <h4>Информация</h4>
+              <ul>
+                <li><a href="#">О нас</a></li>
+                <li><a href="#">Контакты</a></li>
+                <li><a href="#">FAQ</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>© 2024, «Атомная Лавка». Все права защищены.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="scripts/header.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/game-detail.js"></script>
+  </body>
+</html>
