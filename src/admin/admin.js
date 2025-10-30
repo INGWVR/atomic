@@ -14,6 +14,8 @@ let allGenres = [];
 let allPlatforms = [];
 let selectedGenreIds = [];
 let selectedPlatformIds = [];
+let selectedGenres = []; // Полные объекты выбранных жанров
+let selectedPlatforms = []; // Полные объекты выбранных платформ
 
 // Функции авторизации
 function verifyAdminToken(token) {
@@ -68,10 +70,24 @@ document.addEventListener("DOMContentLoaded", async function () {
     return;
   }
 
+  // Ждем загрузки header (он загружается асинхронно через header.js)
+  // Используем MutationObserver для отслеживания появления header
+  const headerPlaceholder = document.getElementById("header-placeholder");
+  if (headerPlaceholder) {
+    const observer = new MutationObserver(function (mutations) {
+      const logoutBtn = document.getElementById("logout-btn");
+      if (logoutBtn) {
+        setupLogoutHandler();
+        customizeAdminHeader(); // Настраиваем header для админки
+        observer.disconnect();
+      }
+    });
+    observer.observe(headerPlaceholder, { childList: true, subtree: true });
+  }
+
   // Инициализируем админ-панель
   await initializeData();
   setupEventListeners();
-  setupLogoutHandler();
   setupMultiSelect();
   setupAIHandlers(); // Добавляем инициализацию AI функций
 });
@@ -295,6 +311,14 @@ async function handleFormSubmit(event) {
       is_featured: false,
     };
 
+    console.log("[Admin] Данные для отправки:", {
+      title: productData.title,
+      genre_ids: productData.genre_ids,
+      platform_ids: productData.platform_ids,
+      selectedGenreIds_global: selectedGenreIds,
+      selectedPlatformIds_global: selectedPlatformIds,
+    });
+
     // Валидация
     if (
       !productData.title ||
@@ -375,6 +399,22 @@ async function handleEditProduct(productId) {
     showLoading(true);
     hideMessages();
 
+    // Проверяем, загружены ли жанры и платформы
+    if (allGenres.length === 0 || allPlatforms.length === 0) {
+      console.warn(
+        "[Admin] Жанры/платформы не загружены, пытаемся загрузить..."
+      );
+      await Promise.all([loadGenres(), loadPlatforms()]);
+
+      // Даем небольшую задержку для обработки
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      console.log("[Admin] После повторной загрузки:", {
+        genresCount: allGenres.length,
+        platformsCount: allPlatforms.length,
+      });
+    }
+
     const response = await fetch(`${API_BASE_URL}/games/${productId}`);
 
     if (!response.ok) {
@@ -382,6 +422,14 @@ async function handleEditProduct(productId) {
     }
 
     const product = await response.json();
+
+    console.log("[Admin] Загружена игра для редактирования:", {
+      title: product.title,
+      genres: product.genres,
+      platforms: product.platforms,
+      allGenresCount: allGenres.length,
+      allPlatformsCount: allPlatforms.length,
+    });
 
     // Заполняем форму
     document.getElementById("title").value = product.title;
@@ -398,8 +446,30 @@ async function handleEditProduct(productId) {
     // Устанавливаем выбранные жанры и платформы
     selectedGenreIds = product.genres.map((g) => g.id);
     selectedPlatformIds = product.platforms.map((p) => p.id);
+
+    // Сохраняем полные объекты для отображения
+    selectedGenres = product.genres.map((g) => ({ id: g.id, name: g.name }));
+    selectedPlatforms = product.platforms.map((p) => ({
+      id: p.id,
+      name: p.name,
+    }));
+
+    console.log("[Admin] Установлены выбранные данные:", {
+      selectedGenreIds,
+      selectedPlatformIds,
+      selectedGenres,
+      selectedPlatforms,
+    });
+
+    // Обновляем визуальное отображение
     updateMultiSelectDisplay("genres");
     updateMultiSelectDisplay("platforms");
+
+    // Обновляем скрытые поля
+    document.getElementById("genre_ids").value =
+      JSON.stringify(selectedGenreIds);
+    document.getElementById("platform_ids").value =
+      JSON.stringify(selectedPlatformIds);
 
     // Устанавливаем data-editing-id
     productForm.setAttribute("data-editing-id", productId);
@@ -460,6 +530,8 @@ function resetForm() {
   productForm.removeAttribute("data-editing-id");
   selectedGenreIds = [];
   selectedPlatformIds = [];
+  selectedGenres = [];
+  selectedPlatforms = [];
   updateMultiSelectDisplay("genres");
   updateMultiSelectDisplay("platforms");
 
@@ -522,6 +594,15 @@ function hideMessages() {
 function setupLogoutHandler() {
   const logoutBtn = document.getElementById("logout-btn");
   if (logoutBtn) {
+    // Показываем кнопку выхода для админа
+    logoutBtn.style.display = "block";
+
+    // Скрываем кнопки "Войти" и "Регистрация"
+    const authButtons = document.getElementById("auth-buttons");
+    if (authButtons) {
+      authButtons.style.display = "none";
+    }
+
     logoutBtn.addEventListener("click", function (e) {
       e.preventDefault();
 
@@ -529,6 +610,37 @@ function setupLogoutHandler() {
         logout();
       }
     });
+
+    console.log("[Admin] Logout handler initialized");
+  }
+}
+
+/**
+ * Настройка header для админ-панели
+ * Заменяет ссылку "Админ-панель" на "Вернуться на сайт"
+ */
+function customizeAdminHeader() {
+  // Находим ссылку "Админ-панель"
+  const adminLink = document.querySelector('.nav-link[data-page="admin"]');
+
+  if (adminLink) {
+    // Заменяем текст и ссылку
+    adminLink.textContent = "← Вернуться на сайт";
+    adminLink.href = "../index.html";
+    adminLink.removeAttribute("data-page");
+
+    // Добавляем класс для выделения
+    adminLink.classList.add("admin-back-link");
+
+    console.log(
+      "[Admin] Header customized: Admin link replaced with back link"
+    );
+  }
+
+  // Скрываем кнопку поиска в админке (опционально)
+  const searchBtn = document.getElementById("header-search-btn");
+  if (searchBtn) {
+    searchBtn.style.display = "none";
   }
 }
 
@@ -580,6 +692,12 @@ function populateDropdown(type) {
   const selectedIds =
     type === "genres" ? selectedGenreIds : selectedPlatformIds;
 
+  console.log(`[Admin] 📋 populateDropdown(${type}):`, {
+    itemsCount: items.length,
+    selectedIdsCount: selectedIds.length,
+    items: items.map((i) => ({ id: i.id, name: i.name, slug: i.slug })),
+  });
+
   dropdown.innerHTML = "";
 
   if (items.length === 0) {
@@ -598,6 +716,9 @@ function populateDropdown(type) {
 
     option.addEventListener("click", (e) => {
       e.stopPropagation();
+      console.log(
+        `[Admin] 🖱️ Клик по ${type}: item.id="${item.id}", item.name="${item.name}"`
+      );
       toggleSelection(type, item.id);
       option.classList.toggle("selected");
     });
@@ -610,21 +731,89 @@ function populateDropdown(type) {
  * Переключение выбора элемента
  */
 function toggleSelection(type, itemId) {
-  const selectedArray =
-    type === "genres" ? selectedGenreIds : selectedPlatformIds;
+  console.log(
+    `[Admin] 🔄 toggleSelection ВЫЗВАНА: type=${type}, itemId=${itemId}`
+  );
+  console.log(`[Admin] ДО изменения:`, {
+    selectedGenreIds: [...selectedGenreIds],
+    selectedPlatformIds: [...selectedPlatformIds],
+  });
 
-  const index = selectedArray.indexOf(itemId);
+  const index = (
+    type === "genres" ? selectedGenreIds : selectedPlatformIds
+  ).indexOf(itemId);
+
+  console.log(`[Admin] Индекс элемента в массиве: ${index}`);
+
   if (index > -1) {
-    selectedArray.splice(index, 1);
+    // Удаляем из массива ID
+    console.log(`[Admin] ❌ УДАЛЯЕМ элемент с индексом ${index}`);
+
+    if (type === "genres") {
+      console.log(`[Admin] selectedGenreIds ДО splice:`, [...selectedGenreIds]);
+      selectedGenreIds.splice(index, 1);
+      console.log(`[Admin] selectedGenreIds ПОСЛЕ splice:`, [
+        ...selectedGenreIds,
+      ]);
+
+      // Удаляем из массива объектов
+      const itemIndex = selectedGenres.findIndex((item) => item.id === itemId);
+      if (itemIndex > -1) {
+        selectedGenres.splice(itemIndex, 1);
+      }
+    } else {
+      console.log(`[Admin] selectedPlatformIds ДО splice:`, [
+        ...selectedPlatformIds,
+      ]);
+      selectedPlatformIds.splice(index, 1);
+      console.log(`[Admin] selectedPlatformIds ПОСЛЕ splice:`, [
+        ...selectedPlatformIds,
+      ]);
+
+      // Удаляем из массива объектов
+      const itemIndex = selectedPlatforms.findIndex(
+        (item) => item.id === itemId
+      );
+      if (itemIndex > -1) {
+        selectedPlatforms.splice(itemIndex, 1);
+      }
+    }
   } else {
-    selectedArray.push(itemId);
+    // Добавляем в массив ID
+    console.log(`[Admin] ✅ ДОБАВЛЯЕМ элемент`);
+    const allItems = type === "genres" ? allGenres : allPlatforms;
+    console.log(
+      `[Admin] 🔍 Ищем элемент с itemId="${itemId}" (тип: ${typeof itemId})`
+    );
+    console.log(
+      `[Admin] 📋 Доступные элементы:`,
+      allItems.map((i) => ({ id: i.id, name: i.name, slug: i.slug }))
+    );
+
+    const item = allItems.find((i) => i.id === itemId);
+    console.log(`[Admin] 🎯 Найденный элемент:`, item);
+
+    if (item) {
+      if (type === "genres") {
+        selectedGenreIds.push(itemId);
+        selectedGenres.push({ id: item.id, name: item.name });
+      } else {
+        selectedPlatformIds.push(itemId);
+        selectedPlatforms.push({ id: item.id, name: item.name });
+      }
+    } else {
+      console.error(
+        `[Admin] ❌ ЭЛЕМЕНТ НЕ НАЙДЕН! itemId="${itemId}" не существует в ${type}`
+      );
+    }
   }
 
-  if (type === "genres") {
-    selectedGenreIds = selectedArray;
-  } else {
-    selectedPlatformIds = selectedArray;
-  }
+  console.log(`[Admin] ПОСЛЕ изменения:`, {
+    selectedGenreIds: [...selectedGenreIds],
+    selectedPlatformIds: [...selectedPlatformIds],
+    selectedGenres: [...selectedGenres],
+    selectedPlatforms: [...selectedPlatforms],
+  });
 
   updateMultiSelectDisplay(type);
 }
@@ -634,9 +823,21 @@ function toggleSelection(type, itemId) {
  */
 function updateMultiSelectDisplay(type) {
   const label = document.getElementById(`${type}-label`);
-  const items = type === "genres" ? allGenres : allPlatforms;
+
+  // Используем сохраненные объекты вместо поиска в allGenres/allPlatforms
+  const selectedItems = type === "genres" ? selectedGenres : selectedPlatforms;
   const selectedIds =
     type === "genres" ? selectedGenreIds : selectedPlatformIds;
+
+  // Fallback на allGenres/allPlatforms если selectedGenres/selectedPlatforms пусты
+  const items = type === "genres" ? allGenres : allPlatforms;
+
+  console.log(`[Admin] updateMultiSelectDisplay(${type}):`, {
+    selectedItemsCount: selectedItems.length,
+    selectedIdsCount: selectedIds.length,
+    fallbackItemsCount: items.length,
+    selectedItems: selectedItems,
+  });
 
   label.innerHTML = "";
 
@@ -647,24 +848,62 @@ function updateMultiSelectDisplay(type) {
     return;
   }
 
-  selectedIds.forEach((id) => {
-    const item = items.find((i) => i.id === id);
-    if (item) {
+  // Если есть сохраненные объекты, используем их
+  if (selectedItems.length > 0) {
+    console.log(`[Admin] ✅ Используем сохраненные объекты ${type}`);
+
+    selectedItems.forEach((item) => {
       const tag = document.createElement("span");
       tag.className = "selected-tag";
       tag.innerHTML = `
         ${item.name}
-        <span class="remove" data-type="${type}" data-id="${id}">×</span>
+        <span class="remove" data-type="${type}" data-id="${item.id}">×</span>
       `;
 
       tag.querySelector(".remove").addEventListener("click", (e) => {
         e.stopPropagation();
-        toggleSelection(type, id);
+        toggleSelection(type, item.id);
       });
 
       label.appendChild(tag);
-    }
-  });
+    });
+
+    console.log(`[Admin] ✅ Отображено тегов ${type}: ${selectedItems.length}`);
+  } else if (items.length > 0) {
+    // Fallback: ищем в allGenres/allPlatforms
+    console.log(`[Admin] ⚠️ Используем fallback поиск в ${type}`);
+
+    let foundCount = 0;
+    selectedIds.forEach((id) => {
+      const item = items.find((i) => i.id === id);
+      if (item) {
+        foundCount++;
+        const tag = document.createElement("span");
+        tag.className = "selected-tag";
+        tag.innerHTML = `
+          ${item.name}
+          <span class="remove" data-type="${type}" data-id="${id}">×</span>
+        `;
+
+        tag.querySelector(".remove").addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleSelection(type, id);
+        });
+
+        label.appendChild(tag);
+      } else {
+        console.warn(`⚠️ Не найден ${type.slice(0, -1)} с ID:`, id);
+      }
+    });
+
+    console.log(
+      `[Admin] Отображено тегов ${type}: ${foundCount} из ${selectedIds.length}`
+    );
+  } else {
+    // Данные не загружены
+    console.warn(`⚠️ ${type} не загружены, но есть selectedIds:`, selectedIds);
+    label.innerHTML = `<span style="color: var(--atomic-red)">⚠️ Данные не загружены</span>`;
+  }
 
   // Обновляем скрытое поле
   document.getElementById(
@@ -1121,10 +1360,21 @@ function displayAIResult(data, originalPrompt) {
 async function handleGenerateDescription(productId, button) {
   if (!productId) return;
 
+  // Сохраняем originalText ДО всего
+  const originalText = button.textContent;
+
   try {
+    // Диагностика: проверяем доступность modal.js
+    console.log("🔍 Проверка modalModule:", {
+      moduleExists: !!window.modalModule,
+      showAIDescriptionModal: !!(
+        window.modalModule && window.modalModule.showAIDescriptionModal
+      ),
+      showInfoModal: !!(window.modalModule && window.modalModule.showInfoModal),
+    });
+
     // Блокируем кнопку и показываем статус
     button.disabled = true;
-    const originalText = button.textContent;
     button.textContent = "Генерация...";
 
     // Отправляем запрос к Recommender Service
@@ -1185,10 +1435,41 @@ async function handleGenerateDescription(productId, button) {
 
     const result = await response.json();
 
-    // Показываем сгенерированное описание
-    alert(
-      `✅ Описание успешно сгенерировано!\n\n${result.generated_description}\n\n💾 Описание автоматически сохранено в базе данных.`
-    );
+    // Диагностика: показываем полученный результат
+    console.log("✅ Получен результат от API:", {
+      hasDescription: !!result.generated_description,
+      descriptionLength: result.generated_description?.length || 0,
+      hasKeyFeatures: !!(result.key_features && result.key_features.length > 0),
+      keyFeaturesCount: result.key_features?.length || 0,
+      aiGenerated: result.ai_generated,
+    });
+
+    // Показываем сгенерированное описание в модальном окне
+    try {
+      if (window.modalModule && window.modalModule.showAIDescriptionModal) {
+        console.log("📢 Вызываем showAIDescriptionModal...");
+        await window.modalModule.showAIDescriptionModal({
+          title: "✅ AI Описание сгенерировано!",
+          gameTitle: button.dataset.title,
+          description: result.generated_description,
+          keyFeatures: result.key_features || [],
+          aiGenerated: result.ai_generated !== false,
+        });
+        console.log("✅ Модальное окно показано успешно");
+      } else {
+        console.warn("⚠️ modalModule недоступен, используем alert");
+        // Fallback на alert, если модальное окно недоступно
+        alert(
+          `✅ Описание успешно сгенерировано!\n\n${result.generated_description}\n\n💾 Описание автоматически сохранено в базе данных.`
+        );
+      }
+    } catch (modalError) {
+      console.error("❌ Ошибка при показе модального окна:", modalError);
+      // Fallback на alert при ошибке модального окна
+      alert(
+        `✅ Описание успешно сгенерировано!\n\n${result.generated_description}\n\n💾 Описание автоматически сохранено в базе данных.`
+      );
+    }
 
     // Обновляем список игр, чтобы отобразить новое описание
     await fetchAndRenderProducts();
@@ -1199,13 +1480,31 @@ async function handleGenerateDescription(productId, button) {
   } catch (error) {
     console.error("❌ Ошибка при генерации описания:", error);
 
-    // Для администратора показываем детальную ошибку с форматированием
+    // Для администратора показываем детальную ошибку
     const detailedError = error.message.includes("статус")
       ? error.message
       : `Ошибка при генерации описания:\n\n${error.message}\n\n💡 Проверьте:\n• Запущен ли Recommender Service (порт 8004)\n• Запущен ли Catalog Service (порт 8000)\n• Есть ли подключение к интернету\n• Установлен ли правильный OPENROUTER_API_KEY`;
 
-    // Показываем детальную ошибку через alert для администратора
-    alert(`❌ ${detailedError}`);
+    // Показываем ошибку в модальном окне
+    try {
+      if (window.modalModule && window.modalModule.showInfoModal) {
+        await window.modalModule.showInfoModal({
+          title: "❌ Ошибка генерации описания",
+          message: detailedError.replace(/\n/g, "<br>"),
+          icon: "❌",
+          buttonText: "Понятно",
+        });
+      } else {
+        console.warn("⚠️ modalModule недоступен, используем alert для ошибки");
+        // Fallback на alert
+        alert(`❌ ${detailedError}`);
+      }
+    } catch (modalError) {
+      console.error("❌ Ошибка при показе модального окна ошибки:", modalError);
+      // Fallback на alert при ошибке модального окна
+      alert(`❌ ${detailedError}`);
+    }
+
     showError(
       `Не удалось сгенерировать описание для "${button.dataset.title}"`
     );

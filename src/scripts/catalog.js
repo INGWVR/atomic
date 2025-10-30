@@ -30,6 +30,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadGames();
 
   setupFilters();
+  setupRefreshButton();
 });
 
 /**
@@ -105,19 +106,61 @@ function saveAICacheGames(games, aiPowered) {
 }
 
 /**
+ * Фильтрация рекомендуемых игр на клиенте
+ */
+function filterFeaturedGames(games) {
+  let filtered = [...games];
+
+  // Фильтр по жанру
+  if (currentFilters.genre) {
+    filtered = filtered.filter(
+      (game) =>
+        game.genres && game.genres.some((g) => g.slug === currentFilters.genre)
+    );
+  }
+
+  // Фильтр по платформе
+  if (currentFilters.platform) {
+    filtered = filtered.filter(
+      (game) =>
+        game.platforms &&
+        game.platforms.some((p) => p.slug === currentFilters.platform)
+    );
+  }
+
+  // Фильтр по разработчику
+  if (currentFilters.developer) {
+    filtered = filtered.filter(
+      (game) => game.developer && game.developer.id === currentFilters.developer
+    );
+  }
+
+  console.log(
+    `[Catalog] 🎯 Фильтрация: ${games.length} → ${filtered.length} игр`
+  );
+  return filtered;
+}
+
+/**
  * Загрузка рекомендуемых игр через AI (с кэшированием)
  */
-async function loadFeaturedGames() {
+async function loadFeaturedGames(forceRefresh = false) {
   const featuredGrid = document.getElementById("featured-grid");
 
-  // Проверяем кэш
-  if (isAICacheValid()) {
+  // Проверяем кэш (если не принудительное обновление)
+  if (!forceRefresh && isAICacheValid()) {
     const cached = getAICachedGames();
     if (cached) {
       console.log("[Catalog] 🚀 Используем кэшированные AI рекомендации");
-      displayFeaturedGames(cached.games, cached.aiPowered);
+      // Применяем фильтры к кэшированным играм
+      const filteredGames = filterFeaturedGames(cached.games);
+      displayFeaturedGames(filteredGames, cached.aiPowered);
       return; // Выходим, не делая запрос к API
     }
+  }
+
+  if (forceRefresh) {
+    console.log("[Catalog] 🔄 Принудительное обновление AI рекомендаций");
   }
 
   try {
@@ -155,7 +198,9 @@ async function loadFeaturedGames() {
     // Сохраняем в кэш
     saveAICacheGames(games, data.ai_powered);
 
-    displayFeaturedGames(games, data.ai_powered);
+    // Применяем фильтры к загруженным играм
+    const filteredGames = filterFeaturedGames(games);
+    displayFeaturedGames(filteredGames, data.ai_powered);
   } catch (error) {
     console.warn("⚠️ AI сервис недоступен, используем fallback:", error);
 
@@ -172,7 +217,9 @@ async function loadFeaturedGames() {
         // Сохраняем fallback в кэш (но с меткой aiPowered: false)
         saveAICacheGames(fallbackGames, false);
 
-        displayFeaturedGames(fallbackGames, false);
+        // Применяем фильтры к fallback играм
+        const filteredFallback = filterFeaturedGames(fallbackGames);
+        displayFeaturedGames(filteredFallback, false);
       } else {
         throw new Error("Fallback также недоступен");
       }
@@ -395,18 +442,21 @@ function setupFilters() {
     currentFilters.genre = e.target.value;
     currentPage = 1;
     loadGames();
+    loadFeaturedGames(); // Обновляем рекомендуемые игры с фильтром
   });
 
   developerFilter.addEventListener("change", (e) => {
     currentFilters.developer = e.target.value;
     currentPage = 1;
     loadGames();
+    loadFeaturedGames(); // Обновляем рекомендуемые игры с фильтром
   });
 
   platformFilter.addEventListener("change", (e) => {
     currentFilters.platform = e.target.value;
     currentPage = 1;
     loadGames();
+    loadFeaturedGames(); // Обновляем рекомендуемые игры с фильтром
   });
 
   clearButton.addEventListener("click", () => {
@@ -416,7 +466,28 @@ function setupFilters() {
     platformFilter.value = "";
     currentPage = 1;
     loadGames();
+    loadFeaturedGames(); // Обновляем рекомендуемые игры без фильтров
   });
+}
+
+/**
+ * Настройка кнопки обновления рекомендаций
+ */
+function setupRefreshButton() {
+  const refreshBtn = document.getElementById("refresh-featured-btn");
+
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", async () => {
+      console.log("[Catalog] 🔄 Пользователь нажал кнопку обновления");
+
+      // Очищаем кэш
+      localStorage.removeItem(AI_CACHE_KEY);
+      console.log("[Catalog] 🗑️ Кэш AI рекомендаций очищен");
+
+      // Обновляем рекомендации с принудительным обновлением
+      await loadFeaturedGames(true);
+    });
+  }
 }
 
 /**

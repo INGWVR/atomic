@@ -248,9 +248,140 @@ function showInfoModal(options) {
   });
 }
 
+/**
+ * Показать модальное окно с AI-сгенерированным описанием
+ */
+function showAIDescriptionModal(options) {
+  console.log("🎨 showAIDescriptionModal вызвана с параметрами:", {
+    title: options.title,
+    gameTitle: options.gameTitle,
+    hasDescription: !!options.description,
+    descriptionLength: options.description?.length || 0,
+    keyFeaturesCount: options.keyFeatures?.length || 0,
+    aiGenerated: options.aiGenerated,
+  });
+
+  return new Promise((resolve) => {
+    try {
+      const {
+        title = "AI Описание сгенерировано",
+        gameTitle = "",
+        description = "",
+        keyFeatures = [],
+        aiGenerated = true,
+      } = options;
+
+      // Формируем список ключевых особенностей
+      const featuresHTML =
+        keyFeatures && keyFeatures.length > 0
+          ? `
+      <div style="margin-top: 20px;">
+        <strong style="color: var(--atomic-accent); display: block; margin-bottom: 10px;">
+          ✨ Ключевые особенности:
+        </strong>
+        <ul class="ai-features-list">
+          ${keyFeatures.map((feature) => `<li>${feature}</li>`).join("")}
+        </ul>
+      </div>
+    `
+          : "";
+
+      // Иконка в зависимости от источника
+      const headerIcon = aiGenerated
+        ? "🤖"
+        : '<span style="font-size: 48px;">📝</span>';
+      const aiLabel = aiGenerated
+        ? '<span style="color: var(--atomic-accent); font-size: 14px;">✨ Сгенерировано с помощью AI</span>'
+        : '<span style="color: var(--atomic-warning); font-size: 14px;">⚠️ Использован шаблон (AI недоступен)</span>';
+
+      // Создаем overlay
+      const overlay = document.createElement("div");
+      overlay.className = "modal-overlay modal-ai-description";
+
+      // Создаем модальное окно
+      overlay.innerHTML = `
+      <div class="modal modal-large">
+        <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
+        <div class="modal-header">
+          <span class="modal-icon">${headerIcon}</span>
+          <div>
+            <h2 class="modal-title">${title}</h2>
+            ${aiLabel}
+          </div>
+        </div>
+        <div class="modal-body">
+          ${
+            gameTitle
+              ? `<h3 style="color: var(--atomic-accent); margin-bottom: 15px;">🎮 ${gameTitle}</h3>`
+              : ""
+          }
+          
+          <div class="ai-description-content">
+            <p style="line-height: 1.8; white-space: pre-wrap;">${description}</p>
+          </div>
+          
+          ${featuresHTML}
+          
+          <div style="margin-top: 20px; padding: 15px; background: rgba(0, 255, 255, 0.05); border-left: 3px solid var(--atomic-accent); border-radius: 4px;">
+            <p style="margin: 0; color: var(--atomic-white); font-size: 14px;">
+              💾 Описание автоматически сохранено в базе данных
+            </p>
+          </div>
+        </div>
+        <div class="modal-buttons">
+          <button class="modal-btn modal-btn-success" data-action="ok">
+            Отлично!
+          </button>
+        </div>
+      </div>
+    `;
+
+      // Добавляем на страницу
+      document.body.appendChild(overlay);
+
+      // Обработчик кнопки
+      const okBtn = overlay.querySelector('[data-action="ok"]');
+
+      const closeModal = () => {
+        overlay.classList.add("closing");
+        setTimeout(() => {
+          overlay.remove();
+          resolve();
+        }, 300);
+      };
+
+      okBtn.addEventListener("click", closeModal);
+
+      // Закрытие по клику на overlay
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) {
+          closeModal();
+        }
+      });
+
+      // Закрытие по ESC
+      const handleEscape = (e) => {
+        if (e.key === "Escape") {
+          closeModal();
+          document.removeEventListener("keydown", handleEscape);
+        }
+      };
+      document.addEventListener("keydown", handleEscape);
+
+      console.log("✅ Модальное окно AI описания создано успешно");
+    } catch (error) {
+      console.error("❌ Ошибка при создании модального окна:", error);
+      // В случае ошибки все равно резолвим промис, чтобы не зависнуть
+      resolve();
+      throw error; // Пробрасываем ошибку наверх
+    }
+  });
+}
+
 // Экспортируем для использования в других модулях
 window.modalModule = {
   showConfirmModal,
   showOrderSuccessModal,
   showInfoModal,
+  showAIDescriptionModal,
 };

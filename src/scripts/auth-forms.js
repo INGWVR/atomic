@@ -3,8 +3,7 @@
  * Обработка форм входа и регистрации
  */
 
-// Используем относительные пути для Flask приложения
-const AUTH_API_URL = "";
+// AUTH_API_URL объявлена в auth.js
 
 // DOM элементы
 let loginForm;
@@ -172,6 +171,15 @@ async function handleRegistration(event) {
 
   if (password.length < 6) {
     showError("Пароль должен содержать минимум 6 символов");
+    return;
+  }
+
+  // Проверка максимальной длины пароля (bcrypt ограничение)
+  const passwordBytes = new TextEncoder().encode(password).length;
+  if (passwordBytes > 72) {
+    showError(
+      "Пароль слишком длинный (максимум 72 байта). Используйте более короткий пароль"
+    );
     return;
   }
 

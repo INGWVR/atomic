@@ -9,6 +9,7 @@ from .catalog_service import CatalogService
 from .prompts_service import PromptsService
 from .cart_service import CartService
 from .recommender_service import RecommenderService
+from .auth_service import AuthService
 from .schemas import (
     CartItemRequestSchema,
     CartItemResponseSchema,
@@ -21,6 +22,7 @@ __all__ = [
     "PromptsService", 
     "CartService",
     "RecommenderService",
+    "AuthService",
     "CartItemRequestSchema",
     "CartItemResponseSchema",
     "CartCalculateRequestSchema",

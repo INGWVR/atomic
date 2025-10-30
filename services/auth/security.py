@@ -5,11 +5,14 @@
 import os
 from datetime import datetime, timedelta
 from typing import Optional
+import logging
 
 from dotenv import load_dotenv
 import jwt
 from jwt.exceptions import PyJWTError as JWTError
 from passlib.context import CryptContext
+
+logger = logging.getLogger(__name__)
 
 # Загрузка переменных окружения из .env файла
 load_dotenv()
@@ -46,11 +49,35 @@ def get_password_hash(password: str) -> str:
         
     Returns:
         str: Хешированный пароль
+        
+    Raises:
+        ValueError: Если пароль слишком длинный
     """
-    # Обрезаем пароль до 72 байт для совместимости с bcrypt
-    if len(password.encode('utf-8')) > 72:
-        password = password.encode('utf-8')[:72].decode('utf-8', errors='ignore')
-    return pwd_context.hash(password)
+    # bcrypt имеет ограничение в 72 байта
+    password_bytes = password.encode('utf-8')
+    password_length = len(password_bytes)
+    
+    logger.debug(f"🔐 [DEBUG] Хеширование пароля: длина={password_length} байт")
+    logger.debug(f"🔐 [DEBUG] Тип пароля: {type(password)}")
+    logger.debug(f"🔐 [DEBUG] Первые 20 символов: {password[:20]!r}")
+    
+    if password_length > 72:
+        logger.error(f"❌ [DEBUG] Пароль слишком длинный: {password_length} > 72")
+        raise ValueError("Пароль не может быть длиннее 72 символов")
+    
+    # ВРЕМЕННЫЙ FIX: Принудительно обрезаем до 72 байт для совместимости со старым bcrypt
+    if password_length > 50:  # Если длинный - обрезаем для безопасности
+        logger.warning(f"⚠️ Обрезаем пароль с {password_length} до 72 байт")
+        password = password_bytes[:72].decode('utf-8', errors='ignore')
+    
+    logger.debug(f"✅ [DEBUG] Пароль валиден, начинаем хеширование...")
+    
+    try:
+        return pwd_context.hash(password)
+    except Exception as e:
+        logger.error(f"❌ ОШИБКА bcrypt: {type(e).__name__}: {e}")
+        logger.error(f"   Длина пароля была: {len(password)} символов, {len(password.encode('utf-8'))} байт")
+        raise
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -64,9 +91,12 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     Returns:
         bool: True если пароль совпадает, False иначе
     """
-    # Обрезаем пароль до 72 байт для совместимости с bcrypt
-    if len(plain_password.encode('utf-8')) > 72:
-        plain_password = plain_password.encode('utf-8')[:72].decode('utf-8', errors='ignore')
+    # bcrypt имеет ограничение в 72 байта - обрезаем если нужно для обратной совместимости
+    password_bytes = plain_password.encode('utf-8')
+    if len(password_bytes) > 72:
+        # При проверке обрезаем для совместимости со старыми паролями
+        plain_password = password_bytes[:72].decode('utf-8', errors='ignore')
+    
     return pwd_context.verify(plain_password, hashed_password)
 
 

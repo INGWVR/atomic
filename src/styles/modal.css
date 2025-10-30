@@ -339,3 +339,80 @@
     opacity: 0;
   }
 }
+
+/* ========================================
+   AI Description Modal - Специальные стили
+   ======================================== */
+
+/* Большое модальное окно для AI описаний */
+.modal-large {
+  max-width: 700px;
+  width: 95%;
+}
+
+/* Содержимое AI описания */
+.ai-description-content {
+  background: rgba(0, 255, 255, 0.05);
+  border-left: 3px solid var(--atomic-accent);
+  padding: 20px;
+  border-radius: 4px;
+  margin: 15px 0;
+}
+
+.ai-description-content p {
+  margin: 0;
+  color: var(--atomic-white);
+  line-height: 1.8;
+  font-size: 16px;
+}
+
+/* Список особенностей */
+.ai-features-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ai-features-list li {
+  padding: 10px 15px;
+  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid var(--atomic-accent);
+  border-radius: 4px;
+  color: var(--atomic-white);
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.ai-features-list li:hover {
+  background: rgba(0, 255, 255, 0.1);
+  border-left-color: var(--atomic-red);
+  transform: translateX(5px);
+}
+
+.ai-features-list li::before {
+  content: "✨";
+  margin-right: 10px;
+  color: var(--atomic-accent);
+}
+
+/* Responsive для больших модальных окон */
+@media (max-width: 768px) {
+  .modal-large {
+    max-width: 95%;
+    padding: 30px 20px;
+  }
+
+  .ai-description-content {
+    padding: 15px;
+  }
+
+  .ai-description-content p {
+    font-size: 14px;
+  }
+
+  .ai-features-list li {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+}

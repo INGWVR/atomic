@@ -11,6 +11,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../styles/style.css" />
+    <link rel="stylesheet" href="../styles/modal.css" />
     <style>
       body {
         background-color: var(--atomic-black);
@@ -541,39 +542,21 @@
         background: rgba(255, 0, 0, 0.2);
         color: var(--atomic-red);
       }
+
+      /* Стили для админ-панели header */
+      .admin-back-link {
+        color: var(--atomic-accent) !important;
+        font-weight: 600;
+      }
+
+      .admin-back-link:hover {
+        text-shadow: 0 0 10px rgba(0, 217, 255, 0.8);
+      }
     </style>
   </head>
   <body>
-    <!-- Header -->
-    <header class="header">
-      <div class="container">
-        <div class="header-logo">
-          <a href="../index.html" class="logo-link">
-            <img
-              src="../assets/images/logo.svg"
-              alt="Атомная Лавка"
-              class="logo-svg"
-            />
-            <h1 class="logo-text">АТОМНАЯ ЛАВКА</h1>
-          </a>
-        </div>
-
-        <nav class="nav">
-          <a href="../index.html" class="nav-link">Каталог</a>
-          <a href="../cart.html" class="nav-link"
-            >Корзина (<span id="cart-count">0</span>)</a
-          >
-          <span class="nav-link admin-active">Админ-панель</span>
-        </nav>
-
-        <div class="user-actions">
-          <div class="auth-buttons" id="auth-buttons">
-            <a href="../index.html" class="nav-link">Вернуться на сайт</a>
-            <button id="logout-btn" class="nav-link logout-btn">Выйти</button>
-          </div>
-        </div>
-      </div>
-    </header>
+    <!-- Header Placeholder -->
+    <div id="header-placeholder"></div>
 
     <main class="admin-content">
       <h1>⚡ Панель администратора</h1>
@@ -750,6 +733,9 @@
       </div>
     </main>
 
+    <!-- JavaScript -->
+    <script src="../scripts/header.js"></script>
+    <script src="../scripts/modal.js"></script>
     <script src="admin.js"></script>
   </body>
 </html>

@@ -5,6 +5,8 @@ Flask приложение для Atomic Store.
 
 import os
 import sys
+import logging
+from logging.handlers import RotatingFileHandler
 from flask import Flask, request, jsonify, render_template, send_from_directory
 from flask_cors import CORS
 from werkzeug.exceptions import BadRequest, NotFound, InternalServerError
@@ -20,13 +22,62 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # Импорты для работы с базой данных
 from database import init_database, get_db_session
-from shared_services import CatalogService, PromptsService, CartService, RecommenderService
+from shared_services import CatalogService, PromptsService, CartService, RecommenderService, AuthService
 
 # Создаем Flask приложение
 app = Flask(__name__, 
            static_folder='src',
            static_url_path='',
            template_folder='src')
+
+# ============================================================================
+# НАСТРОЙКА ЛОГИРОВАНИЯ
+# ============================================================================
+
+# Создаем директорию для логов если её нет
+if not os.path.exists('logs'):
+    os.makedirs('logs')
+
+# Настройка логирования в файл
+file_handler = RotatingFileHandler(
+    'logs/app.log',
+    maxBytes=10 * 1024 * 1024,  # 10 MB
+    backupCount=5,
+    encoding='utf-8'
+)
+
+# Настройка вывода в консоль
+console_handler = logging.StreamHandler()
+
+# Формат логов
+formatter = logging.Formatter(
+    '[%(asctime)s] %(levelname)s in %(module)s: %(message)s',
+    datefmt='%Y-%m-%d %H:%M:%S'
+)
+file_handler.setFormatter(formatter)
+file_handler.setLevel(logging.DEBUG)
+
+console_handler.setFormatter(formatter)
+console_handler.setLevel(logging.INFO)
+
+# Добавляем обработчики к Flask logger
+app.logger.addHandler(file_handler)
+app.logger.addHandler(console_handler)
+app.logger.setLevel(logging.DEBUG)
+
+# Также настраиваем root logger
+root_logger = logging.getLogger()
+root_logger.addHandler(file_handler)
+root_logger.addHandler(console_handler)
+root_logger.setLevel(logging.DEBUG)
+
+# Настраиваем логгер для shared_services (рекомендации, AI)
+shared_services_logger = logging.getLogger('shared_services')
+shared_services_logger.addHandler(file_handler)
+shared_services_logger.addHandler(console_handler)
+shared_services_logger.setLevel(logging.DEBUG)
+
+app.logger.info("🚀 Atomic Store запущен! Логирование настроено в logs/app.log")
 
 # Настройка MIME типов для статических файлов
 @app.after_request
@@ -51,6 +102,7 @@ catalog_service = CatalogService()
 prompts_service = PromptsService()
 cart_service = CartService()
 recommender_service = RecommenderService()
+auth_service = AuthService()
 
 
 @contextmanager
@@ -167,6 +219,21 @@ def get_games():
         # Применяем фильтры (упрощенная версия)
         if developer_id:
             games = [g for g in games if g.get('developer', {}).get('id') == developer_id]
+        
+        # Фильтрация по жанру
+        if genre_slug:
+            games = [g for g in games if any(
+                genre.get('slug') == genre_slug 
+                for genre in g.get('genres', [])
+            )]
+        
+        # Фильтрация по платформе
+        if platform_slug:
+            games = [g for g in games if any(
+                platform.get('slug') == platform_slug 
+                for platform in g.get('platforms', [])
+            )]
+        
         if is_featured is not None:
             featured = is_featured.lower() == 'true'
             games = [g for g in games if g.get('is_featured') == featured]
@@ -289,15 +356,29 @@ def search_games():
 def get_genres():
     """Получить список всех жанров."""
     try:
-        # Упрощенная реализация - возвращаем статический список
-        genres = [
-            {"id": "action", "name": "Экшен", "slug": "action"},
-            {"id": "rpg", "name": "RPG", "slug": "rpg"},
-            {"id": "strategy", "name": "Стратегия", "slug": "strategy"},
-            {"id": "simulation", "name": "Симулятор", "slug": "simulation"},
-            {"id": "adventure", "name": "Приключения", "slug": "adventure"}
-        ]
-        return jsonify(genres)
+        # Получаем жанры из базы данных через CatalogService
+        db = get_db_session()
+        try:
+            from database.models import Genre
+            genres_db = db.query(Genre).filter(
+                Genre.is_active == True
+            ).order_by(Genre.sort_order, Genre.name).all()
+            
+            genres = [
+                {
+                    "id": genre.id,
+                    "name": genre.name,
+                    "slug": genre.slug,
+                    "description": genre.description,
+                    "is_active": genre.is_active,
+                    "sort_order": genre.sort_order
+                }
+                for genre in genres_db
+            ]
+            
+            return jsonify(genres)
+        finally:
+            db.close()
         
     except Exception as e:
         return jsonify({
@@ -310,19 +391,165 @@ def get_genres():
 def get_platforms():
     """Получить список всех платформ."""
     try:
-        # Упрощенная реализация - возвращаем статический список
-        platforms = [
-            {"id": "pc", "name": "PC", "slug": "pc"},
-            {"id": "playstation", "name": "PlayStation", "slug": "playstation"},
-            {"id": "xbox", "name": "Xbox", "slug": "xbox"},
-            {"id": "nintendo", "name": "Nintendo Switch", "slug": "nintendo"}
-        ]
-        return jsonify(platforms)
+        # Получаем платформы из базы данных
+        db = get_db_session()
+        try:
+            from database.models import Platform
+            platforms_db = db.query(Platform).filter(
+                Platform.is_active == True
+            ).order_by(Platform.name).all()
+            
+            platforms = [
+                {
+                    "id": platform.id,
+                    "name": platform.name,
+                    "slug": platform.slug
+                }
+                for platform in platforms_db
+            ]
+            
+            return jsonify(platforms)
+        finally:
+            db.close()
         
     except Exception as e:
         return jsonify({
             "error": "INTERNAL_SERVER_ERROR",
             "message": f"Ошибка получения платформ: {str(e)}"
+        }), 500
+
+
+@app.route('/api/v1/games', methods=['POST'])
+def create_game():
+    """Создать новую игру в каталоге."""
+    try:
+        data = request.get_json()
+        
+        if not data or 'title' not in data:
+            return jsonify({
+                "error": "BAD_REQUEST",
+                "message": "Необходимо указать название игры (title)"
+            }), 400
+        
+        app.logger.info(f"🎮 Создание игры: {data.get('title')}")
+        app.logger.debug(f"🔧 DEBUG: Данные игры: {data}")
+        
+        # Создаем игру через CatalogService
+        game = catalog_service.create_game(data)
+        
+        if not game:
+            app.logger.error(f"❌ CatalogService вернул None при создании игры")
+            return jsonify({
+                "error": "INTERNAL_SERVER_ERROR",
+                "message": "Не удалось создать игру"
+            }), 500
+        
+        app.logger.info(f"✅ Игра создана успешно: {game.get('id')}")
+        return jsonify(game), 201
+        
+    except Exception as e:
+        app.logger.exception(f"❌ Ошибка создания игры:")
+        return jsonify({
+            "error": "INTERNAL_SERVER_ERROR",
+            "message": f"Ошибка создания игры: {str(e)}"
+        }), 500
+
+
+@app.route('/api/v1/games/<game_id>', methods=['PUT'])
+def update_game(game_id):
+    """Обновить игру в каталоге."""
+    try:
+        data = request.get_json()
+        
+        if not data:
+            return jsonify({
+                "error": "BAD_REQUEST",
+                "message": "Отсутствуют данные для обновления"
+            }), 400
+        
+        # Обновляем игру через CatalogService
+        game = catalog_service.update_game(game_id, data)
+        
+        if not game:
+            return jsonify({
+                "error": "NOT_FOUND",
+                "message": f"Игра с ID {game_id} не найдена"
+            }), 404
+        
+        return jsonify(game)
+        
+    except Exception as e:
+        return jsonify({
+            "error": "INTERNAL_SERVER_ERROR",
+            "message": f"Ошибка обновления игры: {str(e)}"
+        }), 500
+
+
+@app.route('/api/v1/games/<game_id>', methods=['DELETE'])
+def delete_game(game_id):
+    """Удалить игру из каталога (мягкое удаление)."""
+    try:
+        # Удаляем игру через CatalogService
+        success = catalog_service.delete_game(game_id)
+        
+        if not success:
+            return jsonify({
+                "error": "NOT_FOUND",
+                "message": f"Игра с ID {game_id} не найдена"
+            }), 404
+        
+        return jsonify({
+            "message": f"Игра {game_id} успешно удалена"
+        }), 204
+        
+    except Exception as e:
+        return jsonify({
+            "error": "INTERNAL_SERVER_ERROR",
+            "message": f"Ошибка удаления игры: {str(e)}"
+        }), 500
+
+
+@app.route('/api/v1/developers', methods=['GET'])
+def get_developers():
+    """Получить список всех разработчиков."""
+    try:
+        developers = catalog_service.get_all_developers()
+        return jsonify(developers)
+        
+    except Exception as e:
+        return jsonify({
+            "error": "INTERNAL_SERVER_ERROR",
+            "message": f"Ошибка получения разработчиков: {str(e)}"
+        }), 500
+
+
+@app.route('/api/v1/developers', methods=['POST'])
+def create_developer():
+    """Создать нового разработчика."""
+    try:
+        data = request.get_json()
+        
+        if not data or 'name' not in data:
+            return jsonify({
+                "error": "BAD_REQUEST",
+                "message": "Необходимо указать имя разработчика (name)"
+            }), 400
+        
+        # Создаем разработчика через CatalogService
+        developer = catalog_service.create_developer(data)
+        
+        if not developer:
+            return jsonify({
+                "error": "INTERNAL_SERVER_ERROR",
+                "message": "Не удалось создать разработчика"
+            }), 500
+        
+        return jsonify(developer), 201
+        
+    except Exception as e:
+        return jsonify({
+            "error": "INTERNAL_SERVER_ERROR",
+            "message": f"Ошибка создания разработчика: {str(e)}"
         }), 500
 
 
@@ -618,25 +845,9 @@ def get_top_featured_games():
 
 @app.route('/api/v1/prompts', methods=['GET'])
 def get_all_prompts():
-    """Получить список всех промптов."""
+    """Получить список всех промптов из базы данных."""
     try:
-        # Упрощенная реализация - возвращаем статический список
-        prompts = [
-            {
-                "id": "recommendation_prompt",
-                "name": "Промпт для рекомендаций игр",
-                "template": "Ты - эксперт по рекомендации компьютерных игр...",
-                "created_at": None,
-                "updated_at": None
-            },
-            {
-                "id": "description_prompt", 
-                "name": "Промпт для генерации описаний игр",
-                "template": "Ты - профессиональный копирайтер...",
-                "created_at": None,
-                "updated_at": None
-            }
-        ]
+        prompts = prompts_service.get_all_prompts()
         
         return jsonify({
             "prompts": prompts,
@@ -677,6 +888,42 @@ def get_prompt_by_id(prompt_id):
         }), 500
 
 
+@app.route('/api/v1/prompts/<prompt_id>', methods=['PUT'])
+def update_prompt(prompt_id):
+    """Обновить промпт по ID."""
+    try:
+        data = request.get_json()
+        
+        if not data or 'template' not in data:
+            return jsonify({
+                "error": "BAD_REQUEST",
+                "message": "Отсутствует поле 'template' в запросе"
+            }), 400
+        
+        success = prompts_service.update_prompt(prompt_id, data['template'])
+        
+        if not success:
+            return jsonify({
+                "error": "NOT_FOUND",
+                "message": f"Промпт с ID '{prompt_id}' не найден"
+            }), 404
+        
+        # Получаем обновленный промпт
+        updated_template = prompts_service.get_prompt_template(prompt_id)
+        
+        return jsonify({
+            "id": prompt_id,
+            "template": updated_template,
+            "message": "Промпт успешно обновлен"
+        })
+        
+    except Exception as e:
+        return jsonify({
+            "error": "INTERNAL_SERVER_ERROR",
+            "message": f"Ошибка обновления промпта: {str(e)}"
+        }), 500
+
+
 @app.route('/api/v1/recommendations/generate-description/<product_id>', methods=['POST'])
 def generate_description_orchestrator(product_id):
     """Оркестратор для процесса AI-генерации описания игры."""
@@ -693,6 +940,306 @@ def generate_description_orchestrator(product_id):
         return jsonify({
             "error": "INTERNAL_SERVER_ERROR",
             "message": f"Ошибка генерации описания: {str(e)}"
+        }), 500
+
+
+# ============================================================================
+# АУТЕНТИФИКАЦИЯ - API ЭНДПОИНТЫ
+# ============================================================================
+
+@app.route('/api/v1/auth/register', methods=['POST'])
+def register_user():
+    """Регистрация нового пользователя."""
+    try:
+        data = request.get_json()
+        
+        if not data or 'email' not in data or 'password' not in data:
+            return jsonify({
+                "error": "BAD_REQUEST",
+                "message": "Необходимо указать email и password"
+            }), 400
+        
+        email = data.get('email')
+        password = data.get('password')
+        
+        # Валидация пройдена, продолжаем регистрацию
+        
+        # Валидация email
+        if not email or '@' not in email:
+            return jsonify({
+                "error": "BAD_REQUEST",
+                "message": "Некорректный email адрес"
+            }), 400
+        
+        # Валидация пароля
+        if not password or len(password) < 6:
+            return jsonify({
+                "error": "BAD_REQUEST",
+                "message": "Пароль должен содержать минимум 6 символов"
+            }), 400
+        
+        # Проверка максимальной длины пароля (bcrypt ограничение)
+        if len(password.encode('utf-8')) > 72:
+            app.logger.warning(f"⚠️ Пароль слишком длинный: {len(password.encode('utf-8'))} байт")
+            return jsonify({
+                "error": "BAD_REQUEST",
+                "message": "Пароль слишком длинный (максимум 72 байта)"
+            }), 400
+        
+        # Регистрируем пользователя
+        # ВАЖНО: Дополнительная проверка на случай если старая версия auth_service используется
+        password_bytes_check = password.encode('utf-8')
+        
+        if len(password_bytes_check) > 72:
+            app.logger.error(f"❌ КРИТИЧНО: Пароль > 72 байт но прошел валидацию!")
+            return jsonify({
+                "error": "BAD_REQUEST",
+                "message": "Пароль слишком длинный (максимум 72 байта)"
+            }), 400
+        
+        try:
+            user = auth_service.register_user(email, password)
+            app.logger.info(f"✅ Пользователь успешно зарегистрирован: {email}")
+        except RuntimeError as e:
+            error_msg = str(e)
+            app.logger.error(f"❌ RuntimeError от auth_service: {error_msg}")
+            
+            # Если это ошибка bcrypt о длине - применяем workaround
+            if "72 bytes" in error_msg or "72 byte" in error_msg:
+                app.logger.critical("🚨 WORKAROUND: Регистрируем пользователя напрямую из app.py")
+                
+                # Импортируем что нужно
+                from database.models import User
+                from passlib.context import CryptContext
+                
+                # Создаем контекст bcrypt с правильными настройками
+                pwd_ctx = CryptContext(schemes=["bcrypt"], deprecated="auto")
+                
+                # Хешируем пароль напрямую
+                try:
+                    # ВАРИАНТ 1: Через bcrypt напрямую (обходим passlib)
+                    try:
+                        import bcrypt
+                        password_bytes = password.encode('utf-8')
+                        salt = bcrypt.gensalt()
+                        hashed_bytes = bcrypt.hashpw(password_bytes, salt)
+                        hashed = hashed_bytes.decode('utf-8')
+                        app.logger.info(f"✅ Пароль захеширован через bcrypt (workaround)")
+                    except Exception as bcrypt_error:
+                        app.logger.error(f"❌ bcrypt workaround failed: {bcrypt_error}")
+                        # ВАРИАНТ 2: Через CryptContext
+                        hashed = pwd_ctx.hash(password)
+                        app.logger.info(f"✅ Пароль захеширован через CryptContext (workaround)")
+                    
+                    # Создаем пользователя напрямую в БД
+                    db = get_db_session()
+                    try:
+                        new_user = User(
+                            email=email.lower().strip(),
+                            hashed_password=hashed
+                        )
+                        db.add(new_user)
+                        db.commit()
+                        db.refresh(new_user)
+                        
+                        app.logger.info(f"✅ Пользователь зарегистрирован через workaround: {email}")
+                        
+                        return jsonify({
+                            "id": new_user.id,
+                            "email": new_user.email,
+                            "created_at": new_user.created_at.isoformat(),
+                            "message": "Пользователь успешно зарегистрирован"
+                        }), 201
+                    finally:
+                        db.close()
+                        
+                except Exception as workaround_error:
+                    app.logger.error(f"❌ Workaround failed: {workaround_error}")
+                    return jsonify({
+                        "error": "INTERNAL_SERVER_ERROR",
+                        "message": "Не удалось зарегистрировать пользователя"
+                    }), 500
+            raise
+        except Exception as e:
+            app.logger.error(f"❌ Ошибка при вызове auth_service.register_user(): {type(e).__name__}: {e}")
+            raise
+        
+        return jsonify({
+            "id": user["id"],
+            "email": user["email"],
+            "created_at": user["created_at"],
+            "message": "Пользователь успешно зарегистрирован"
+        }), 201
+        
+    except ValueError as e:
+        app.logger.warning(f"⚠️ ValueError: {e}")
+        # ValueError = пользователь с таким email уже существует
+        return jsonify({
+            "error": "CONFLICT",
+            "message": str(e)
+        }), 409
+    except RuntimeError as e:
+        error_msg = str(e)
+        app.logger.error(f"❌ RuntimeError: {error_msg}")
+        # RuntimeError может быть либо валидацией пароля, либо недоступностью сервиса
+        if "Security модуль недоступен" in error_msg:
+            return jsonify({
+                "error": "SERVICE_UNAVAILABLE",
+                "message": error_msg
+            }), 503
+        else:
+            # Ошибка валидации пароля (слишком длинный и т.д.)
+            return jsonify({
+                "error": "BAD_REQUEST",
+                "message": error_msg
+            }), 400
+    except Exception as e:
+        app.logger.exception(f"❌ Неожиданная ошибка регистрации:")
+        return jsonify({
+            "error": "INTERNAL_SERVER_ERROR",
+            "message": f"Ошибка регистрации: {str(e)}"
+        }), 500
+
+
+@app.route('/api/v1/auth/token', methods=['POST'])
+def login_user():
+    """Аутентификация пользователя и получение токена."""
+    try:
+        data = request.get_json()
+        
+        if not data or 'email' not in data or 'password' not in data:
+            return jsonify({
+                "error": "BAD_REQUEST",
+                "message": "Необходимо указать email и password"
+            }), 400
+        
+        email = data.get('email')
+        password = data.get('password')
+        
+        # Пытаемся аутентифицировать через auth_service
+        try:
+            user = auth_service.authenticate_user(email, password)
+            
+            if not user:
+                return jsonify({
+                    "error": "UNAUTHORIZED",
+                    "message": "Неверный email или пароль"
+                }), 401
+            
+            # Создаем токен доступа
+            access_token = auth_service.create_access_token(user)
+            
+            return jsonify({
+                "access_token": access_token,
+                "token_type": "bearer"
+            })
+            
+        except Exception as auth_error:
+            error_msg = str(auth_error)
+            
+            # Если это ошибка bcrypt о длине - применяем workaround
+            if "72 bytes" in error_msg or "72 byte" in error_msg:
+                app.logger.critical("🚨 WORKAROUND LOGIN: Проверяем пароль напрямую через bcrypt")
+                
+                from database.models import User
+                import bcrypt
+                
+                # Получаем пользователя из БД напрямую
+                db = get_db_session()
+                try:
+                    user = db.query(User).filter(User.email == email.lower().strip()).first()
+                    
+                    if not user:
+                        return jsonify({
+                            "error": "UNAUTHORIZED",
+                            "message": "Неверный email или пароль"
+                        }), 401
+                    
+                    # Проверяем пароль через bcrypt напрямую
+                    password_bytes = password.encode('utf-8')
+                    hashed_bytes = user.hashed_password.encode('utf-8')
+                    
+                    if bcrypt.checkpw(password_bytes, hashed_bytes):
+                        app.logger.info(f"✅ Пользователь аутентифицирован через workaround: {email}")
+                        
+                        # Преобразуем User объект в словарь для create_access_token
+                        user_dict = {
+                            "id": user.id,
+                            "email": user.email,
+                            "created_at": user.created_at.isoformat() if user.created_at else None
+                        }
+                        
+                        # Создаем токен доступа
+                        access_token = auth_service.create_access_token(user_dict)
+                        
+                        return jsonify({
+                            "access_token": access_token,
+                            "token_type": "bearer"
+                        })
+                    else:
+                        return jsonify({
+                            "error": "UNAUTHORIZED",
+                            "message": "Неверный email или пароль"
+                        }), 401
+                        
+                finally:
+                    db.close()
+            
+            # Если это не ошибка bcrypt - пробрасываем дальше
+            raise
+        
+    except RuntimeError as e:
+        return jsonify({
+            "error": "SERVICE_UNAVAILABLE",
+            "message": str(e)
+        }), 503
+    except Exception as e:
+        app.logger.exception("❌ Ошибка при входе:")
+        return jsonify({
+            "error": "INTERNAL_SERVER_ERROR",
+            "message": f"Ошибка аутентификации: {str(e)}"
+        }), 500
+
+
+@app.route('/api/v1/auth/me', methods=['GET'])
+def get_current_user():
+    """Получение информации о текущем пользователе."""
+    try:
+        # Получаем токен из заголовка Authorization
+        auth_header = request.headers.get('Authorization')
+        
+        if not auth_header or not auth_header.startswith('Bearer '):
+            return jsonify({
+                "error": "UNAUTHORIZED",
+                "message": "Отсутствует токен аутентификации"
+            }), 401
+        
+        token = auth_header.split(' ')[1]
+        
+        # Получаем пользователя по токену
+        user = auth_service.get_current_user(token)
+        
+        if not user:
+            return jsonify({
+                "error": "UNAUTHORIZED",
+                "message": "Невалидный токен аутентификации"
+            }), 401
+        
+        return jsonify({
+            "id": user["id"],
+            "email": user["email"],
+            "created_at": user["created_at"]
+        })
+        
+    except RuntimeError as e:
+        return jsonify({
+            "error": "SERVICE_UNAVAILABLE",
+            "message": str(e)
+        }), 503
+    except Exception as e:
+        return jsonify({
+            "error": "INTERNAL_SERVER_ERROR",
+            "message": f"Ошибка получения пользователя: {str(e)}"
         }), 500
 
 
@@ -738,24 +1285,47 @@ def generate_reviews():
             game_id = request.args.get('game_id')
         
         if not game_id:
-            return jsonify({
+            response = jsonify({
                 "error": "BAD_REQUEST",
                 "message": "Необходимо указать game_id в JSON теле запроса или в параметрах URL"
-            }), 400
+            })
+            response.status_code = 400
+            # Отключаем кэширование
+            response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+            response.headers['Pragma'] = 'no-cache'
+            response.headers['Expires'] = '0'
+            return response
         
         # Используем RecommenderService для генерации отзывов
         result = recommender_service.generate_game_reviews(game_id)
         
         if "error" in result:
-            return jsonify(result), 404 if result["error"] == "NOT_FOUND" else 500
+            response = jsonify(result)
+            response.status_code = 404 if result["error"] == "NOT_FOUND" else 500
+            # Отключаем кэширование
+            response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+            response.headers['Pragma'] = 'no-cache'
+            response.headers['Expires'] = '0'
+            return response
         
-        return jsonify(result)
+        response = jsonify(result)
+        # Отключаем кэширование для AI-генерированного контента
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
         
     except Exception as e:
-        return jsonify({
+        response = jsonify({
             "error": "INTERNAL_SERVER_ERROR",
             "message": f"Ошибка генерации отзывов: {str(e)}"
-        }), 500
+        })
+        response.status_code = 500
+        # Отключаем кэширование даже для ошибок
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
 
 
 @app.route('/api/v1/reviews/generate', methods=['GET'])
@@ -765,24 +1335,47 @@ def generate_reviews_get():
         game_id = request.args.get('game_id')
         
         if not game_id:
-            return jsonify({
+            response = jsonify({
                 "error": "BAD_REQUEST",
                 "message": "Необходимо указать game_id в параметрах запроса"
-            }), 400
+            })
+            response.status_code = 400
+            # Отключаем кэширование
+            response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+            response.headers['Pragma'] = 'no-cache'
+            response.headers['Expires'] = '0'
+            return response
         
         # Используем RecommenderService для генерации отзывов
         result = recommender_service.generate_game_reviews(game_id)
         
         if "error" in result:
-            return jsonify(result), 404 if result["error"] == "NOT_FOUND" else 500
+            response = jsonify(result)
+            response.status_code = 404 if result["error"] == "NOT_FOUND" else 500
+            # Отключаем кэширование
+            response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+            response.headers['Pragma'] = 'no-cache'
+            response.headers['Expires'] = '0'
+            return response
         
-        return jsonify(result)
+        response = jsonify(result)
+        # Отключаем кэширование для AI-генерированного контента
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
         
     except Exception as e:
-        return jsonify({
+        response = jsonify({
             "error": "INTERNAL_SERVER_ERROR",
             "message": f"Ошибка генерации отзывов: {str(e)}"
-        }), 500
+        })
+        response.status_code = 500
+        # Отключаем кэширование даже для ошибок
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
 
 
 # ============================================================================

@@ -521,6 +521,17 @@ body {
   margin-bottom: 60px;
 }
 
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.section-header .section-title {
+  margin-bottom: 0;
+}
+
 /* ========================================
    Game Cards
    ======================================== */
@@ -668,6 +679,36 @@ body {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none;
+}
+
+/* Secondary button - вторичная кнопка */
+.btn-secondary {
+  display: inline-block;
+  padding: 10px 20px;
+  background: rgba(255, 0, 0, 0.1);
+  border: 2px solid var(--atomic-red);
+  border-radius: 8px;
+  color: var(--atomic-red);
+  font-family: "Orbitron", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.btn-secondary:hover {
+  background: var(--atomic-red);
+  color: var(--atomic-white);
+  box-shadow: 0 4px 15px rgba(255, 0, 0, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-secondary:active {
+  transform: translateY(0);
 }
 
 /* Buy button - кнопка в карточках игр */
@@ -1085,5 +1126,51 @@ body {
   .footer-content {
     grid-template-columns: 1fr;
     gap: 40px;
+  }
+}
+
+/* ========================================
+   Уведомления (Notifications)
+   ======================================== */
+
+.notification {
+  position: fixed;
+  top: 100px;
+  right: 20px;
+  background: var(--atomic-dark-gray);
+  border: 2px solid var(--atomic-red);
+  border-radius: 8px;
+  padding: 15px 20px;
+  color: var(--atomic-white);
+  box-shadow: var(--shadow-red);
+  z-index: 1000;
+  animation: slideInRight 0.3s ease;
+  max-width: 350px;
+  font-size: 14px;
+}
+
+.notification.success {
+  border-color: var(--atomic-accent);
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+}
+
+.notification.error {
+  border-color: var(--atomic-red);
+  box-shadow: var(--shadow-red);
+}
+
+.notification.info {
+  border-color: var(--atomic-light-gray);
+  box-shadow: 0 0 20px rgba(128, 128, 128, 0.3);
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
   }
 }

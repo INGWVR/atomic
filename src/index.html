@@ -75,10 +75,23 @@
 
         <!-- Featured Games -->
         <section class="featured-section">
-          <h2 class="section-title">
-            <img src="assets/images/fire.svg" alt="fire" class="section-icon" />
-            Рекомендуемые игры
-          </h2>
+          <div class="section-header">
+            <h2 class="section-title">
+              <img
+                src="assets/images/fire.svg"
+                alt="fire"
+                class="section-icon"
+              />
+              Рекомендуемые игры
+            </h2>
+            <button
+              id="refresh-featured-btn"
+              class="btn btn-secondary"
+              title="Обновить рекомендации"
+            >
+              Обновить
+            </button>
+          </div>
           <div id="featured-grid" class="featured-grid">
             <!-- Рекомендуемые игры будут загружены через JavaScript -->
             <div class="loading-state">
@@ -147,7 +160,7 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <p>© 2024, «Атомная Лавка». Все права защищены.</p>
+          <p>© 2025, «Атомная Лавка». Все права защищены.</p>
         </div>
       </div>
     </footer>

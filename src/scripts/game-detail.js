@@ -176,12 +176,15 @@ async function loadSteamReviews(steamAppId) {
 
     // Запрашиваем AI отзывы
     const response = await fetch(
-      `${RECOMMENDER_API_URL}/api/v1/reviews/generate?game_id=${currentGame.id}`,
+      `${RECOMMENDER_API_URL}/api/v1/reviews/generate`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        body: JSON.stringify({
+          game_id: currentGame.id,
+        }),
       }
     );
 
@@ -206,11 +209,11 @@ async function loadSteamReviews(steamAppId) {
     // Fallback: показываем стандартные демо-отзывы
     const demoReviews = [
       {
-        author: "SteamUser2024",
+        author: "SteamUser2025",
         rating: "positive",
         review_text:
           "Отличная игра! Великолепная атмосфера, проработанный мир и интересный геймплей. Графика на высшем уровне, а саундтрек просто потрясающий. Рекомендую всем любителям качественных игр!",
-        date: "15 января 2024",
+        date: "15 января 2025",
         playtime_hours: 42,
         helpful_count: 156,
       },
@@ -219,7 +222,7 @@ async function loadSteamReviews(steamAppId) {
         rating: "positive",
         review_text:
           "Игра превзошла все мои ожидания. Уникальный сеттинг, отличная оптимизация и захватывающий сюжет. Боевая система продумана до мелочей.",
-        date: "10 января 2024",
+        date: "10 января 2025",
         playtime_hours: 28,
         helpful_count: 98,
       },
@@ -228,7 +231,7 @@ async function loadSteamReviews(steamAppId) {
         rating: "positive",
         review_text:
           "Лучшая игра года! Визуальная составляющая потрясает, а игровой процесс затягивает на долгие часы. Разработчики постарались на славу.",
-        date: "5 января 2024",
+        date: "5 января 2025",
         playtime_hours: 67,
         helpful_count: 203,
       },
@@ -410,14 +413,30 @@ function openGameDetail(gameId) {
  * Добавление игры в корзину
  */
 function addToCart(gameId) {
-  let cart = JSON.parse(localStorage.getItem("cart") || "[]");
-
-  if (cart.includes(gameId)) {
-    alert("Эта игра уже в корзине!");
+  if (!currentGame) {
+    showNotification("Информация об игре еще не загружена", "error");
     return;
   }
 
-  cart.push(gameId);
+  let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+
+  // Проверяем, есть ли уже эта игра в корзине
+  if (cart.find((item) => item.id === gameId)) {
+    showNotification("Эта игра уже в корзине!", "info");
+    return;
+  }
+
+  // Формируем объект игры для корзины с полной информацией
+  const cartGame = {
+    id: currentGame.id,
+    title: currentGame.title,
+    developer: currentGame.developer.name,
+    price: currentGame.price,
+    coverImage: currentGame.cover_image_url || "assets/images/logo.svg",
+    platforms: currentGame.platforms.map((p) => ({ name: p.name })),
+  };
+
+  cart.push(cartGame);
   localStorage.setItem("cart", JSON.stringify(cart));
 
   // Обновляем счетчик корзины
@@ -426,7 +445,7 @@ function addToCart(gameId) {
     cartCountElement.textContent = cart.length;
   }
 
-  alert("Игра добавлена в корзину!");
+  showNotification("Игра добавлена в корзину!", "success");
 }
 
 /**
@@ -436,14 +455,14 @@ function addToWishlist(gameId) {
   let wishlist = JSON.parse(localStorage.getItem("wishlist") || "[]");
 
   if (wishlist.includes(gameId)) {
-    alert("Эта игра уже в избранном!");
+    showNotification("Эта игра уже в избранном!", "info");
     return;
   }
 
   wishlist.push(gameId);
   localStorage.setItem("wishlist", JSON.stringify(wishlist));
 
-  alert("Игра добавлена в избранное!");
+  showNotification("Игра добавлена в избранное!", "success");
 }
 
 /**
@@ -472,3 +491,45 @@ function showError(message) {
     cartCountElement.textContent = cart.length;
   }
 })();
+
+/**
+ * Показать уведомление
+ */
+function showNotification(message, type = "info") {
+  // Удаляем предыдущее уведомление, если есть
+  const existingNotification = document.querySelector(".notification");
+  if (existingNotification) {
+    existingNotification.remove();
+  }
+
+  // Создаем новое уведомление
+  const notification = document.createElement("div");
+  notification.className = `notification ${type}`;
+  notification.textContent = message;
+
+  document.body.appendChild(notification);
+
+  // Автоматически удаляем через 3 секунды
+  setTimeout(() => {
+    notification.style.animation = "slideOutRight 0.3s ease";
+    setTimeout(() => {
+      notification.remove();
+    }, 300);
+  }, 3000);
+}
+
+// Анимация для выхода уведомления
+const styleSheet = document.createElement("style");
+styleSheet.textContent = `
+  @keyframes slideOutRight {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(400px);
+      opacity: 0;
+    }
+  }
+`;
+document.head.appendChild(styleSheet);

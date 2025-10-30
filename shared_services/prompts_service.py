@@ -60,3 +60,58 @@ class PromptsService:
         """
         template = self.get_prompt_by_id(prompt_id)
         return template or ""
+    
+    def get_all_prompts(self):
+        """
+        Получение списка всех промптов.
+        
+        Returns:
+            Список промптов с их данными
+        """
+        from typing import List, Dict, Any
+        
+        db = self._get_db_session()
+        try:
+            prompts = db.query(Prompt).order_by(Prompt.created_at.desc()).all()
+            
+            result: List[Dict[str, Any]] = []
+            for prompt in prompts:
+                result.append({
+                    "id": prompt.id,
+                    "name": prompt.name,
+                    "template": prompt.template,
+                    "created_at": prompt.created_at.isoformat() if prompt.created_at else None,
+                    "updated_at": prompt.updated_at.isoformat() if prompt.updated_at else None
+                })
+            
+            return result
+        finally:
+            db.close()
+    
+    def update_prompt(self, prompt_id: str, template: str) -> bool:
+        """
+        Обновление шаблона промпта.
+        
+        Args:
+            prompt_id: ID промпта
+            template: Новый текст шаблона
+            
+        Returns:
+            True если обновление прошло успешно, False если промпт не найден
+        """
+        db = self._get_db_session()
+        try:
+            prompt = db.query(Prompt).filter(Prompt.id == prompt_id).first()
+            
+            if not prompt:
+                return False
+            
+            # Обновляем template через метод модели
+            prompt.update_template(template)
+            db.commit()
+            return True
+        except Exception:
+            db.rollback()
+            return False
+        finally:
+            db.close()

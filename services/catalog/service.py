@@ -403,6 +403,8 @@ class CatalogService:
                     genres = self.db_session.query(Genre).filter(
                         Genre.id.in_(value)
                     ).all()
+                    # Явно очищаем старые жанры перед установкой новых
+                    game.genres.clear()
                     game.genres = genres
             elif field == "platform_ids":
                 # Обрабатываем платформы отдельно
@@ -410,6 +412,8 @@ class CatalogService:
                     platforms = self.db_session.query(Platform).filter(
                         Platform.id.in_(value)
                     ).all()
+                    # Явно очищаем старые платформы перед установкой новых
+                    game.platforms.clear()
                     game.platforms = platforms
             else:
                 # Обновляем обычные поля
